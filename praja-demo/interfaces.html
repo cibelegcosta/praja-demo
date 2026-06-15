@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prajá Conecta — Interfaces sob medida · Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --surface:#ffffff; --surface-2:#f6f8fc; --surface-3:#eff3f9;
+    --border:#e3e8f1; --border-2:#d3dbe8;
+    --ink:#14202f; --ink-2:#3e4a5c; --ink-3:#7c8799; --ink-4:#9aa4b4;
+    --navy:#152136;
+    --amber:#ff9e2c; --coral:#ff5e62; --grad:linear-gradient(118deg,#ff9e2c,#ff5e62);
+    --green:#1f9d6b; --green-bg:#e6f6ee; --green-bd:#bce6d2;
+    --amber-d:#b9760b; --amber-bg:#fdf2df; --amber-bd:#f1ddb4;
+    --red:#d8453f; --red-bg:#fdecea; --red-bd:#f4cdca;
+    --blue:#2f6fed; --blue-bg:#eaf1fe;
+    --display:"Bricolage Grotesque",system-ui,sans-serif;
+    --body:"Hanken Grotesk",system-ui,-apple-system,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+    --shadow:0 1px 2px rgba(20,32,47,.04),0 6px 20px -8px rgba(20,32,47,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink-2);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:264px 1fr;height:100vh}
+
+  .side{background:var(--navy);color:#dfe6f1;display:flex;flex-direction:column;padding:22px 18px;overflow-y:auto}
+  .logo{display:flex;align-items:center;gap:11px;margin-bottom:8px;padding:0 6px}
+  .rings{width:30px;height:20px;position:relative;flex:0 0 auto}
+  .rings i{position:absolute;top:0;width:20px;height:20px;border-radius:50%;border:2px solid var(--amber)}
+  .rings i:last-child{left:10px;border-color:var(--coral);mix-blend-mode:screen}
+  .logo .nm{font-family:var(--display);font-weight:700;font-size:17px;color:#fff}
+  .logo .nm span{color:#9fb0c9;font-weight:500}
+  .side .prod{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f80a0;margin:18px 6px 4px}
+  .side .routine{font-size:12px;color:#9fb0c9;margin:0 6px 14px}
+  .steps{list-style:none;display:flex;flex-direction:column;gap:3px}
+  .step{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer;transition:background .15s;color:#b9c4d6}
+  .step:hover{background:rgba(255,255,255,.05)}
+  .step.active{background:rgba(255,255,255,.09);color:#fff}
+  .step .si{width:24px;height:24px;border-radius:7px;flex:0 0 auto;display:grid;place-items:center;font-family:var(--mono);font-size:12px;
+            border:1.5px solid rgba(255,255,255,.2);color:#9fb0c9;transition:all .15s}
+  .step.active .si{border-color:transparent;background:var(--grad);color:#3a1503;font-weight:600}
+  .step.done .si{border-color:transparent;background:rgba(31,157,107,.9);color:#fff}
+  .step .sl{font-size:13.5px;font-weight:500}
+  .side-foot{margin-top:auto;padding:14px 8px 4px}
+  .demo-badge{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:#ffd9a0;background:rgba(255,158,44,.14);
+              border:1px solid rgba(255,158,44,.3);border-radius:8px;padding:8px 10px;display:flex;gap:7px;line-height:1.35}
+
+  .main{overflow-y:auto;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:5;background:rgba(238,241,246,.85);backdrop-filter:blur(8px);
+          border-bottom:1px solid var(--border);padding:14px clamp(20px,3.5vw,44px);display:flex;align-items:center;gap:16px}
+  .topbar .co{font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink)}
+  .topbar .comp{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 12px}
+  .topbar .erp{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--blue);background:var(--blue-bg);border:1px solid #cfe0fc;border-radius:999px;padding:6px 12px;display:flex;align-items:center;gap:7px}
+  .erp .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+  .screen{display:none;padding:clamp(24px,3.5vw,46px);max-width:1080px;width:100%;animation:fade .35s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.screen.on{animation:none}}
+
+  .sh{margin-bottom:20px}
+  .sh .ey{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-d);margin-bottom:9px}
+  .sh h1{font-family:var(--display);font-weight:600;font-size:clamp(22px,2.8vw,30px);color:var(--ink);letter-spacing:-.01em}
+  .sh p{color:var(--ink-3);margin-top:7px;font-size:14.5px;max-width:66ch}
+
+  .note{font-size:12.5px;color:var(--ink-3);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:18px;display:flex;gap:9px;line-height:1.5}
+  .note b{color:var(--ink)} .note.blue{background:var(--blue-bg);border-color:#cfe0fc}
+
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 18px;box-shadow:var(--shadow);min-width:110px}
+  .stat .v{font-family:var(--mono);font-size:20px;color:var(--ink);font-weight:500}
+  .stat .l{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .stat.good .v{color:var(--green)} .stat.warn .v{color:var(--amber-d)} .stat.bad .v{color:var(--red)}
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+  .panel-h{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .panel-h .t{font-weight:600;color:var(--ink);font-size:14.5px}
+  table{width:100%;border-collapse:collapse}
+  thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-4);text-align:left;padding:11px 18px;border-bottom:1px solid var(--border);font-weight:500;background:var(--surface-2)}
+  tbody td{padding:12px 18px;border-bottom:1px solid var(--surface-3);font-size:13.5px;color:var(--ink-2)}
+  tbody tr:last-child td{border-bottom:none}
+  .mono{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+
+  /* validation rows */
+  .vrow{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-2);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:12px}
+  .vrow.pronto{border-left-color:var(--green)}
+  .vrow.revisar{border-left-color:var(--amber)}
+  .vrow.erro{border-left-color:var(--red)}
+  .vrow-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .vrow .razao{font-family:var(--display);font-weight:600;font-size:15.5px;color:var(--ink)}
+  .vrow .cnpj{font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+  .vrow .meta{font-size:12.5px;color:var(--ink-3);margin-top:4px}
+  .vflag{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;padding:4px 10px;border-radius:6px;margin-left:auto;text-transform:uppercase;white-space:nowrap}
+  .vflag.pronto{background:var(--green-bg);color:var(--green)}
+  .vflag.revisar{background:var(--amber-bg);color:var(--amber-d)}
+  .vflag.erro{background:var(--red-bg);color:var(--red)}
+  .vreason{font-size:13px;margin-top:10px;padding:10px 12px;border-radius:9px;line-height:1.45}
+  .vreason.revisar{background:var(--amber-bg);color:#7a5408}
+  .vreason.erro{background:var(--red-bg);color:#8f2723}
+  .vreason b{font-weight:600}
+  .enrich{font-family:var(--mono);font-size:10.5px;color:var(--green);background:var(--green-bg);border-radius:5px;padding:2px 7px;margin-left:8px}
+  .vfix{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .vfix label{font-size:12px;color:var(--ink-3)}
+  select{font-family:var(--body);font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--border-2);border-radius:8px;padding:8px 11px;cursor:pointer}
+  select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,158,44,.15)}
+
+  .btn{font-family:var(--body);font-weight:600;font-size:13px;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid transparent;transition:all .15s}
+  .btn.primary{background:var(--grad);color:#3a1503;box-shadow:0 2px 8px -2px rgba(255,94,98,.4)}
+  .btn.primary:hover{filter:brightness(1.04)}
+  .btn.ghost{background:var(--surface);border-color:var(--border-2);color:var(--ink-2)}
+  .btn.ghost:hover{border-color:var(--ink-4)}
+  .btn.danger{background:var(--surface);border-color:var(--red-bd);color:var(--red)}
+  .btn.ok{background:var(--green);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.sm{padding:7px 13px;font-size:12.5px}
+
+  .screen-foot{display:flex;align-items:center;justify-content:space-between;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+  .ctr{font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+  .ctr b{color:var(--green)}
+
+  .preview-tbl{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow)}
+  .empty{padding:24px;text-align:center;color:var(--ink-3);font-size:13px}
+  .summary{background:linear-gradient(180deg,#fff,var(--surface-2));border:1px solid var(--border);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:18px}
+  .summary .ic{width:46px;height:46px;border-radius:12px;background:var(--green-bg);display:grid;place-items:center;font-size:22px;color:var(--green);flex:0 0 auto}
+  .summary .st h3{font-family:var(--display);font-weight:600;font-size:18px;color:var(--ink)}
+  .summary .st p{font-size:13px;color:var(--ink-3);margin-top:3px}
+  .send-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+
+  @media (max-width:840px){
+    .app{grid-template-columns:1fr}
+    .side{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="logo"><span class="rings"><i></i><i></i></span><span class="nm">Prajá <span>Conecta</span></span></div>
+    <div class="prod">Interfaces sob medida</div>
+    <div class="routine">Cadastro de fornecedores</div>
+    <ul class="steps" id="steps">
+      <li class="step active" data-i="0"><span class="si">1</span><span class="sl">Lote recebido</span></li>
+      <li class="step" data-i="1"><span class="si">2</span><span class="sl">Validação</span></li>
+      <li class="step" data-i="2"><span class="si">3</span><span class="sl">Envio ao MXM</span></li>
+    </ul>
+    <div class="side-foot">
+      <div class="demo-badge">⬡ Modo demonstração · dados fictícios. Nenhum cliente ou sistema real é acessado.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <span class="co">Camada sobre o ERP</span>
+      <span class="comp">Aurora Serviços Ltda · Cadastros</span>
+      <span class="erp"><span class="dot"></span> MXM-Webmanager · conectado</span>
+    </div>
+
+    <!-- 1 LOTE -->
+    <section class="screen on" id="s0">
+      <div class="sh"><div class="ey">Etapa 1 de 3</div><h1>Lote recebido</h1>
+        <p>O time precisa cadastrar 6 novos fornecedores. Em vez de digitar um a um no ERP, o lote entra aqui — e a Prajá organiza e valida antes de qualquer coisa chegar ao MXM.</p></div>
+      <div class="note blue">▤ <span><b>No fluxo padrão do ERP:</b> um fornecedor por vez, dezenas de campos, e o erro só aparece na hora de salvar. <b>Aqui:</b> o lote inteiro, com razão social e endereço preenchidos automaticamente a partir do CNPJ.</span></div>
+      <div class="panel">
+        <div class="panel-h"><span class="t">Fornecedores no lote · 6</span></div>
+        <table>
+          <thead><tr><th>Razão social</th><th>CNPJ</th><th>Cidade</th><th>Regime</th></tr></thead>
+          <tbody id="loteBody"></tbody>
+        </table>
+      </div>
+      <div class="screen-foot"><span></span><button class="btn primary" data-go="1">Validar lote →</button></div>
+    </section>
+
+    <!-- 2 VALIDAÇÃO -->
+    <section class="screen" id="s1">
+      <div class="sh"><div class="ey">Etapa 2 de 3</div><h1>Validação</h1>
+        <p>CNPJ conferido pelo dígito verificador, duplicidade checada contra o ERP e campos obrigatórios validados — tudo em tempo real. Você resolve o que precisa antes de enviar.</p></div>
+      <div class="chips">
+        <div class="stat good"><div class="v" id="cPronto">0</div><div class="l">prontos</div></div>
+        <div class="stat warn"><div class="v" id="cRevisar">0</div><div class="l">a revisar</div></div>
+        <div class="stat bad"><div class="v" id="cErro">0</div><div class="l">com erro</div></div>
+      </div>
+      <div id="valList"></div>
+      <div class="screen-foot">
+        <span class="ctr"><b id="ctrPronto">0</b> prontos para envio</span>
+        <button class="btn primary" data-go="2">Enviar válidos ao MXM →</button>
+      </div>
+    </section>
+
+    <!-- 3 ENVIO -->
+    <section class="screen" id="s2">
+      <div class="sh"><div class="ey">Etapa 3 de 3</div><h1>Envio ao MXM-Webmanager</h1>
+        <p>Apenas os cadastros válidos sobem para o ERP. O sistema recebe dado limpo — sem importação rejeitada, sem retrabalho, sem chamado de suporte.</p></div>
+      <div class="panel">
+        <div class="panel-h"><span class="t">Prontos para cadastro</span></div>
+        <div id="sendPreview"></div>
+      </div>
+      <div class="note">▤ <span>Arquivo gerado no layout <b>FORNECEDORES</b> do MXM — com código atribuído, tipo de pessoa (J), CNPJ, cidade/UF e tipo de inscrição estadual preenchidos na ordem exata das colunas. Pronto para importar.</span></div>
+      <div class="send-actions">
+        <button class="btn primary" id="sendBtn">Enviar ao MXM</button>
+        <button class="btn ghost" id="dlBtn">Baixar arquivo de importação MXM (.csv)</button>
+      </div>
+      <div id="sendResult"></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- dados fictícios ----
+  const REGIMES=["Simples Nacional","Lucro Presumido","Lucro Real"];
+  const EXISTENTES={ "18394560000133": "1042" }; // já cadastrados no ERP (cnpj -> código)
+  let forns=[
+    {id:1, razao:"Beta TI Ltda",          cnpj:"47.235.108/0001-27", cidade:"São Paulo / SP",      regime:"Lucro Presumido"},
+    {id:2, razao:"Norte Logística Ltda",  cnpj:"29.481.673/0001-92", cidade:"Manaus / AM",         regime:"Simples Nacional"},
+    {id:3, razao:"Vega Transportes Ltda", cnpj:"63.108.247/0001-46", cidade:"Curitiba / PR",       regime:"Lucro Real"},
+    {id:4, razao:"Sigma Consultoria Ltda",cnpj:"18.394.560/0001-33", cidade:"Rio de Janeiro / RJ", regime:"Lucro Presumido"},
+    {id:5, razao:"Luz & Cia Ltda",        cnpj:"51.027.834/0001-21", cidade:"Belo Horizonte / MG", regime:""},
+    {id:6, razao:"Acme Serviços Ltda",    cnpj:"22.701.985/0001-19", cidade:"Recife / PE",         regime:"Simples Nacional"}
+  ];
+  // estado por item
+  forns.forEach(f=>{f.removido=false; f.naoDup=false;});
+
+  // ---- layout MXM: FORNECEDORES (186 colunas, ordem exata) ----
+  const COD_BASE=1043;
+  const HEADER_FORN="Codigo do Fornecedor;Tipo de Pessoa ('F','J', 'O', 'E');Razão social;Data de Nascimento;CPF/CNPJ;Identidade/Inscricao Estadual;Endereco;Bairro;CEP;Cidade;Estado;Email;Telefone;Fax;Inscricao Suframa;Nacionalidade;Estado Civil;;Cod.Bras.de Ocupacao(Descontinuado);Inscricao no INSS;Cat.do Trabalho;Nome fantasia;Numero do Endereço;Complemento do Endereço;Código do País;Código da Cidade;País;Incricao Municipal;Produtor Rural [S]im / [N]ao;Cooperativa [S]im / [N]ao;Tipo do Local do Indicador da Inscrição Estadual;Quantidade de dependentes;Enviar Informe de Rendimento;Importar Informações Complementares;Grupo Empresarial;CBO;Observação;;;;Codigo da Empresa;Codigo da Filial;Moeda;Conta Contabil de Contas a Pagar;Conta Contabil de Adiantamento;;;;;;;;Codigo do Grupo de Pagamento;Codigo do IRRF;Codigo do INSS;Codigo do ISS;Codigo do PIS;Codigo do COFINS;Codigo da Contrib. Social;Codigo do INSSI;Codigo do SEST;Tipo de Serviço;Atividade Econômica;Natureza de Rendimento;Codigo do CIDE;;;;Codigo da Conta;Codigo do Banco;Nome do Banco;Codigo da Agencia;Nome da Agencia;Número da conta;'P' Poupanca / 'C' Conta Corrente;Endereço ;Bairro;Cidade;UF;Cep;Conta Principal (S);COMPE;Apenas chave PIX;;;;;;;;;;IE Participante;Inscrição INSS;Número Identificação Trab.;Ind. Natureza da Retenção;Cód. Tipo Assinante;Tipo Cliente Serv. Com.;Simples Nacional DES-BH;Tipo de Pessoa Estrangeira;NIF (Fornec.estrangeiro DIRF CGC);Beneficiário Rendimento Exterior;Beneficiário Dispensado do NIF;País Não Exige NIF;;;;;;;;;;;;Data da Ocorrência;Histórico;Tipo;;;;;;;;;;Código do Beneficiário;Tipo de dependência DIRF;Tipo de dependência REINF;;Grupo de Cotação;;;;;;;;;;;;;;;;;;;;;;;;;;;;;CNAE principal;Natureza jurídica;Situação cadastral;Situação especial;Porte empresarial;Data de abertura;PAD-Padrão / EXC-Exclusão;Razão Social ou Nome Empresarial;Tipo de Imunidade ou isenção;;;;;;;;;;;;;;Chave Pix;Tipo de chave [1]-Telefone [2]-E-mail [3]-CPF/CNPJ [4]-Chave aleatória.;Define se é a chave principal.[0-Não 1-Sim];Indica se o registro está inativo.[0-Não 1-Sim]";
+
+  // ---- validação real de CNPJ (dígitos verificadores) ----
+  function validaCNPJ(cnpj){
+    const c=(cnpj||"").replace(/[^\d]/g,"");
+    if(c.length!==14) return false;
+    if(/^(\d)\1{13}$/.test(c)) return false;
+    const calc=(nums,pesos)=>{
+      let s=0; for(let i=0;i<pesos.length;i++) s+=parseInt(nums[i],10)*pesos[i];
+      const r=s%11; return r<2?0:11-r;
+    };
+    const p1=[5,4,3,2,9,8,7,6,5,4,3,2];
+    const p2=[6,5,4,3,2,9,8,7,6,5,4,3,2];
+    if(calc(c.slice(0,12),p1)!==parseInt(c[12],10)) return false;
+    return calc(c.slice(0,13),p2)===parseInt(c[13],10);
+  }
+  function digits(cnpj){return (cnpj||"").replace(/[^\d]/g,"");}
+
+  function statusOf(f){
+    if(!validaCNPJ(f.cnpj)) return {s:"erro", motivo:"CNPJ inválido — dígito verificador não confere. Não pode entrar no ERP."};
+    if(EXISTENTES[digits(f.cnpj)] && !f.naoDup)
+      return {s:"revisar", motivo:"Já existe no MXM (código "+EXISTENTES[digits(f.cnpj)]+"). Possível duplicidade."};
+    if(!f.regime) return {s:"revisar", motivo:"Falta o regime tributário — campo obrigatório no ERP."};
+    return {s:"pronto", motivo:""};
+  }
+
+  // ---- navegação ----
+  const screens=[...document.querySelectorAll('.screen')];
+  const steps=[...document.querySelectorAll('.step')];
+  let cur=0;
+  function show(n){
+    n=Math.max(0,Math.min(screens.length-1,n)); cur=n;
+    screens.forEach((s,k)=>s.classList.toggle('on',k===n));
+    steps.forEach((s,k)=>{
+      s.classList.toggle('active',k===n);
+      s.classList.toggle('done',k<n);
+      const si=s.querySelector('.si'); if(si) si.textContent=(k<n)?'✓':(k+1);
+    });
+    if(n===1) renderValidacao();
+    if(n===2) renderEnvio();
+    const m=document.querySelector('.main'); if(m) m.scrollTop=0;
+  }
+  steps.forEach(s=>s.addEventListener('click',()=>show(+s.dataset.i)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.go)));
+  document.addEventListener('keydown',e=>{
+    const tag=(e.target.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='select'||tag==='textarea'||e.target.isContentEditable) return;
+    if(e.key==='ArrowRight'){e.preventDefault();show(cur+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1)}
+  });
+
+  // ---- render: lote ----
+  function renderLote(){
+    const tb=document.getElementById('loteBody'); if(!tb) return;
+    tb.innerHTML=forns.map(f=>
+      '<tr><td><b style="color:var(--ink)">'+f.razao+'</b></td><td class="mono">'+f.cnpj+'</td><td>'+f.cidade+'</td><td>'+(f.regime||'<span style="color:var(--red)">—</span>')+'</td></tr>'
+    ).join('');
+  }
+
+  // ---- render: validação ----
+  function ativos(){return forns.filter(f=>!f.removido);}
+  function renderValidacao(){
+    const list=document.getElementById('valList'); if(!list) return;
+    let nP=0,nR=0,nE=0;
+    list.innerHTML=ativos().map(f=>{
+      const st=statusOf(f);
+      if(st.s==='pronto') nP++; else if(st.s==='revisar') nR++; else nE++;
+      const enrich=validaCNPJ(f.cnpj)?'<span class="enrich">preenchido via CNPJ</span>':'';
+      let fix='';
+      if(st.s==='erro'){
+        fix='<div class="vfix"><button class="btn danger sm" data-act="remover" data-id="'+f.id+'">Remover do lote</button></div>';
+      }else if(st.motivo.indexOf('duplicidade')>-1){
+        fix='<div class="vfix"><button class="btn ghost sm" data-act="ignorar" data-id="'+f.id+'">É duplicado — ignorar</button>'+
+            '<button class="btn ghost sm" data-act="naodup" data-id="'+f.id+'">Não é — cadastrar mesmo assim</button></div>';
+      }else if(!f.regime){
+        fix='<div class="vfix"><label>Regime tributário:</label><select data-act="regime" data-id="'+f.id+'">'+
+            '<option value="">selecione…</option>'+REGIMES.map(r=>'<option value="'+r+'">'+r+'</option>').join('')+'</select></div>';
+      }
+      const reason= st.s==='pronto' ? '' :
+        '<div class="vreason '+st.s+'">'+st.motivo+'</div>';
+      return '<div class="vrow '+st.s+'">'+
+        '<div class="vrow-top"><div><span class="razao">'+f.razao+'</span>'+enrich+
+        '<div class="meta"><span class="cnpj">'+f.cnpj+'</span> · '+f.cidade+(f.regime?(' · '+f.regime):'')+'</div></div>'+
+        '<span class="vflag '+st.s+'">'+(st.s==='pronto'?'pronto':st.s==='revisar'?'a revisar':'erro')+'</span></div>'+
+        reason+fix+'</div>';
+    }).join('');
+
+    document.getElementById('cPronto').textContent=nP;
+    document.getElementById('cRevisar').textContent=nR;
+    document.getElementById('cErro').textContent=nE;
+    const cp=document.getElementById('ctrPronto'); if(cp) cp.textContent=nP;
+
+    list.querySelectorAll('[data-act]').forEach(el=>{
+      const id=+el.dataset.id, act=el.dataset.act;
+      if(act==='regime'){
+        el.addEventListener('change',()=>{const f=forns.find(x=>x.id===id); if(f){f.regime=el.value; renderValidacao();}});
+      }else{
+        el.addEventListener('click',()=>{
+          const f=forns.find(x=>x.id===id); if(!f) return;
+          if(act==='remover'||act==='ignorar') f.removido=true;
+          if(act==='naodup') f.naoDup=true;
+          renderValidacao();
+        });
+      }
+    });
+  }
+
+  // ---- render: envio ----
+  function prontos(){return ativos().filter(f=>statusOf(f).s==='pronto');}
+  function renderEnvio(){
+    const p=prontos();
+    const prev=document.getElementById('sendPreview');
+    const sendBtn=document.getElementById('sendBtn');
+    const dlBtn=document.getElementById('dlBtn');
+    const res=document.getElementById('sendResult');
+    if(res) res.innerHTML='';
+    if(p.length===0){
+      prev.innerHTML='<div class="empty">Nenhum cadastro válido ainda.<br>Volte à validação e resolva as pendências.</div>';
+      if(sendBtn) sendBtn.disabled=true; if(dlBtn) dlBtn.disabled=true;
+    }else{
+      prev.innerHTML='<table><thead><tr><th>Cód. MXM</th><th>Razão social</th><th>Tipo</th><th>CNPJ</th><th>UF</th></tr></thead><tbody>'+
+        p.map((f,i)=>'<tr><td class="mono">'+(COD_BASE+i)+'</td><td><b style="color:var(--ink)">'+f.razao+'</b></td><td>J</td><td class="mono">'+f.cnpj+'</td><td>'+((f.cidade||'').split(' / ')[1]||'')+'</td></tr>').join('')+
+        '</tbody></table>';
+      if(sendBtn) sendBtn.disabled=false; if(dlBtn) dlBtn.disabled=false;
+      if(sendBtn) sendBtn.textContent='Enviar '+p.length+' cadastro(s) ao MXM';
+    }
+  }
+
+  document.getElementById('sendBtn').addEventListener('click',()=>{
+    const n=prontos().length; if(n===0) return;
+    document.getElementById('sendResult').innerHTML=
+      '<div class="summary"><div class="ic">✓</div><div class="st"><h3>'+n+' fornecedor(es) cadastrado(s) no MXM-Webmanager</h3>'+
+      '<p>0 importações rejeitadas. O ERP recebeu apenas dado validado.</p></div></div>';
+  });
+  document.getElementById('dlBtn').addEventListener('click',()=>{
+    const p=prontos(); if(p.length===0) return;
+    let csv='\uFEFF'+HEADER_FORN+'\n';
+    p.forEach((f,i)=>{
+      const c=new Array(186).fill('');
+      const parts=(f.cidade||'').split(' / ');
+      c[0]=String(COD_BASE+i);   // A  Codigo do Fornecedor
+      c[1]='J';                  // B  Tipo de Pessoa
+      c[2]=f.razao;              // C  Razão social
+      c[4]=f.cnpj;               // E  CPF/CNPJ
+      c[9]=parts[0]||'';         // J  Cidade
+      c[10]=parts[1]||'';        // K  Estado
+      c[30]='9';                 // AE Tipo do Local do Ind. da IE (9 = não contribuinte)
+      csv+=c.join(';')+'\n';
+    });
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='MXM_cadastro_fornecedores.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  });
+
+  renderLote();
+  show(0);
+})();
+</script>
+</body>
+</html>
