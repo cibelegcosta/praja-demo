@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prajá Conecta — Pacote Dia 5 · Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --surface:#ffffff; --surface-2:#f6f8fc; --surface-3:#eff3f9;
+    --border:#e3e8f1; --border-2:#d3dbe8;
+    --ink:#14202f; --ink-2:#3e4a5c; --ink-3:#7c8799; --ink-4:#9aa4b4;
+    --navy:#152136; --navy-2:#1d2c46;
+    --amber:#ff9e2c; --coral:#ff5e62; --grad:linear-gradient(118deg,#ff9e2c,#ff5e62);
+    --green:#1f9d6b; --green-bg:#e6f6ee; --green-bd:#bce6d2;
+    --amber-d:#b9760b; --amber-bg:#fdf2df; --amber-bd:#f1ddb4;
+    --red:#d8453f; --red-bg:#fdecea; --red-bd:#f4cdca;
+    --blue:#2f6fed; --blue-bg:#eaf1fe;
+    --display:"Bricolage Grotesque",system-ui,sans-serif;
+    --body:"Hanken Grotesk",system-ui,-apple-system,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+    --shadow:0 1px 2px rgba(20,32,47,.04),0 6px 20px -8px rgba(20,32,47,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink-2);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:264px 1fr;height:100vh}
+
+  /* sidebar */
+  .side{background:var(--navy);color:#dfe6f1;display:flex;flex-direction:column;padding:22px 18px;overflow-y:auto}
+  .logo{display:flex;align-items:center;gap:11px;margin-bottom:8px;padding:0 6px}
+  .rings{width:30px;height:20px;position:relative;flex:0 0 auto}
+  .rings i{position:absolute;top:0;width:20px;height:20px;border-radius:50%;border:2px solid var(--amber)}
+  .rings i:last-child{left:10px;border-color:var(--coral);mix-blend-mode:screen}
+  .logo .nm{font-family:var(--display);font-weight:700;font-size:17px;color:#fff}
+  .logo .nm span{color:#9fb0c9;font-weight:500}
+  .side .prod{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6f80a0;margin:18px 6px 14px}
+  .steps{list-style:none;display:flex;flex-direction:column;gap:3px}
+  .step{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer;transition:background .15s;color:#b9c4d6}
+  .step:hover{background:rgba(255,255,255,.05)}
+  .step.active{background:rgba(255,255,255,.09);color:#fff}
+  .step .si{width:24px;height:24px;border-radius:7px;flex:0 0 auto;display:grid;place-items:center;font-family:var(--mono);font-size:12px;
+            border:1.5px solid rgba(255,255,255,.2);color:#9fb0c9;transition:all .15s}
+  .step.active .si{border-color:transparent;background:var(--grad);color:#3a1503;font-weight:600}
+  .step.done .si{border-color:transparent;background:rgba(31,157,107,.9);color:#fff}
+  .step .sl{font-size:13.5px;font-weight:500}
+  .step .sc{margin-left:auto;font-family:var(--mono);font-size:10px;color:#6f80a0}
+  .side-foot{margin-top:auto;padding:14px 8px 4px}
+  .demo-badge{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#ffd9a0;background:rgba(255,158,44,.14);
+              border:1px solid rgba(255,158,44,.3);border-radius:8px;padding:8px 10px;display:flex;gap:7px;align-items:center;line-height:1.35}
+
+  /* main */
+  .main{overflow-y:auto;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:5;background:rgba(238,241,246,.85);backdrop-filter:blur(8px);
+          border-bottom:1px solid var(--border);padding:14px clamp(20px,3.5vw,44px);display:flex;align-items:center;gap:16px}
+  .topbar .co{font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink)}
+  .topbar .comp{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);background:var(--surface);border:1px solid var(--border);
+                border-radius:999px;padding:5px 12px}
+  .topbar .erp{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--blue);background:var(--blue-bg);
+               border:1px solid #cfe0fc;border-radius:999px;padding:6px 12px;display:flex;align-items:center;gap:7px}
+  .erp .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+  .screen{display:none;padding:clamp(24px,3.5vw,46px);max-width:1080px;width:100%;animation:fade .35s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.screen.on{animation:none}}
+
+  .sh{margin-bottom:22px}
+  .sh .ey{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber-d);margin-bottom:9px}
+  .sh h1{font-family:var(--display);font-weight:600;font-size:clamp(22px,2.8vw,30px);color:var(--ink);letter-spacing:-.01em}
+  .sh p{color:var(--ink-3);margin-top:7px;font-size:14.5px;max-width:64ch}
+
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 18px;box-shadow:var(--shadow)}
+  .stat .v{font-family:var(--mono);font-size:20px;color:var(--ink);font-weight:500}
+  .stat .l{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .stat.good .v{color:var(--green)} .stat.warn .v{color:var(--amber-d)}
+
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+  .fcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+  .fcard .ft{display:flex;align-items:center;gap:9px;font-weight:600;color:var(--ink);font-size:15px}
+  .fcard .fi{width:30px;height:30px;border-radius:8px;background:var(--surface-3);display:grid;place-items:center;font-size:15px}
+  .fcard .meta{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .fcard .ok{font-size:12px;color:var(--green);display:flex;align-items:center;gap:6px;margin-top:4px}
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+  .panel-h{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .panel-h .t{font-weight:600;color:var(--ink);font-size:14.5px}
+  .seg{display:flex;background:var(--surface-3);border:1px solid var(--border);border-radius:9px;padding:3px;gap:2px}
+  .seg button{border:none;background:none;font-family:var(--body);font-size:12.5px;color:var(--ink-3);padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:500}
+  .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+
+  table{width:100%;border-collapse:collapse}
+  thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-4);text-align:left;
+           padding:11px 18px;border-bottom:1px solid var(--border);font-weight:500;background:var(--surface-2)}
+  tbody td{padding:12px 18px;border-bottom:1px solid var(--surface-3);font-size:13.5px;color:var(--ink-2)}
+  tbody tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right;font-family:var(--mono)}
+  td.num{color:var(--ink)}
+  tr.diverg{background:#fef7f6}
+  .pill{font-family:var(--mono);font-size:10.5px;padding:3px 9px;border-radius:6px;display:inline-block}
+  .pill.m{background:var(--green-bg);color:var(--green)}
+  .pill.d{background:var(--red-bg);color:var(--red)}
+
+  /* issue cards */
+  .issue{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:12px;padding:18px 20px;
+         box-shadow:var(--shadow);margin-bottom:14px}
+  .issue.high{border-left-color:var(--red)}
+  .issue-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .sev{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:4px 9px;border-radius:6px;text-transform:uppercase}
+  .sev.alta{background:var(--red-bg);color:var(--red)} .sev.media{background:var(--amber-bg);color:var(--amber-d)}
+  .issue h3{font-family:var(--display);font-weight:600;font-size:16px;color:var(--ink)}
+  .issue .acct{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .issue p{font-size:13.5px;color:var(--ink-2);margin-top:8px;max-width:74ch}
+  .issue p b{color:var(--ink)}
+
+  /* suggestion */
+  .sug{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px}
+  .sug-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .tipo{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:6px}
+  .tipo.lanc{background:var(--blue-bg);color:var(--blue)} .tipo.param{background:#efeafe;color:#6d4ad8}
+  .sug-top .acct{font-family:var(--mono);font-size:12px;color:var(--ink-3);margin-left:auto}
+  .legs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .leg{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--ink)}
+  .leg .k{color:var(--ink-4);margin-right:6px}
+  .leg.d .k{color:var(--blue)} .leg.c .k{color:var(--green)}
+  .param-change{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;margin-bottom:12px}
+  .param-change .from{background:var(--red-bg);color:var(--red);padding:6px 11px;border-radius:7px}
+  .param-change .to{background:var(--green-bg);color:var(--green);padding:6px 11px;border-radius:7px}
+  .just{font-size:13px;color:var(--ink-2);background:var(--surface-2);border-radius:9px;padding:11px 13px;line-height:1.5}
+  .just b{color:var(--ink)}
+  .hist-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .hist-row label{font-size:12px;color:var(--ink-3);min-width:64px}
+  .hist-row input{flex:1;font-family:var(--body);font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--border-2);
+                  border-radius:8px;padding:9px 11px}
+  .hist-row input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,158,44,.15)}
+
+  .sug-actions{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--surface-3)}
+  .state-badge{font-family:var(--mono);font-size:11px;padding:5px 11px;border-radius:7px;margin-left:auto}
+  .state-badge.pending{background:var(--surface-3);color:var(--ink-3)}
+  .state-badge.approved{background:var(--green-bg);color:var(--green)}
+  .state-badge.rejected{background:var(--red-bg);color:var(--red)}
+
+  .btn{font-family:var(--body);font-weight:600;font-size:13px;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid transparent;transition:all .15s}
+  .btn.primary{background:var(--grad);color:#3a1503;box-shadow:0 2px 8px -2px rgba(255,94,98,.4)}
+  .btn.primary:hover{filter:brightness(1.04)}
+  .btn.ghost{background:var(--surface);border-color:var(--border-2);color:var(--ink-2)}
+  .btn.ghost:hover{border-color:var(--ink-4)}
+  .btn.ok{background:var(--green);color:#fff}
+  .btn.danger{background:var(--surface);border-color:var(--red-bd);color:var(--red)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.sm{padding:7px 13px;font-size:12.5px}
+
+  .screen-foot{display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:20px;border-top:1px solid var(--border)}
+  .approve-counter{font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+  .approve-counter b{color:var(--green)}
+
+  /* retorno */
+  .ret-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  .ret-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .ret-card h3{font-family:var(--display);font-weight:600;font-size:16px;color:var(--ink);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .ret-card .desc{font-size:12.5px;color:var(--ink-3);margin-bottom:14px}
+  .code{font-family:var(--mono);font-size:12px;background:#0f1726;color:#c9d6ea;border-radius:10px;padding:14px;line-height:1.6;overflow-x:auto}
+  .code .mth{color:#ff9e2c}.code .ok{color:#5dcaa5}.code .key{color:#9fc6f2}
+  .preview-tbl{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
+  .preview-tbl table thead th{background:var(--surface-3);font-size:9.5px;padding:9px 12px}
+  .preview-tbl table tbody td{padding:9px 12px;font-size:12px}
+  .empty{padding:22px;text-align:center;color:var(--ink-3);font-size:13px}
+  .note{font-size:12.5px;color:var(--ink-3);background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;
+        margin-bottom:18px;display:flex;gap:9px;line-height:1.5}
+  .note b{color:var(--ink)}
+  .summary{background:linear-gradient(180deg,#fff,var(--surface-2));border:1px solid var(--border);border-radius:14px;padding:22px 24px;
+           box-shadow:var(--shadow);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .summary .ic{width:46px;height:46px;border-radius:12px;background:var(--green-bg);display:grid;place-items:center;font-size:22px;color:var(--green);flex:0 0 auto}
+  .summary .st h3{font-family:var(--display);font-weight:600;font-size:18px;color:var(--ink)}
+  .summary .st p{font-size:13px;color:var(--ink-3);margin-top:3px}
+
+  @media (max-width:840px){
+    .app{grid-template-columns:1fr}
+    .side{display:none}
+    .cards3,.ret-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="logo"><span class="rings"><i></i><i></i></span><span class="nm">Prajá <span>Conecta</span></span></div>
+    <div class="prod">Pacote Dia 5</div>
+    <ul class="steps" id="steps">
+      <li class="step active" data-i="0"><span class="si">1</span><span class="sl">Importação</span></li>
+      <li class="step" data-i="1"><span class="si">2</span><span class="sl">Conciliação</span></li>
+      <li class="step" data-i="2"><span class="si">3</span><span class="sl">Crítica</span><span class="sc">3</span></li>
+      <li class="step" data-i="3"><span class="si">4</span><span class="sl">Sugestões</span></li>
+      <li class="step" data-i="4"><span class="si">5</span><span class="sl">Aprovação</span></li>
+      <li class="step" data-i="5"><span class="si">6</span><span class="sl">Retorno</span></li>
+    </ul>
+    <div class="side-foot">
+      <div class="demo-badge">⬡ Modo demonstração · dados fictícios. Nenhum cliente ou sistema real é acessado.</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <span class="co">Fechamento contábil</span>
+      <span class="comp">Aurora Serviços Ltda · Competência 05/2026</span>
+      <span class="erp"><span class="dot"></span> seu ERP · conectado</span>
+    </div>
+
+    <!-- 1 IMPORTAÇÃO -->
+    <section class="screen on" id="s0">
+      <div class="sh"><div class="ey">Etapa 1 de 6</div><h1>Importação</h1>
+        <p>Arquivos exportados do seu ERP. Nesta etapa nada é alterado no ERP — apenas lemos o que o sistema já gera.</p></div>
+      <div class="cards3">
+        <div class="fcard"><div class="ft"><span class="fi">▤</span> Balancete</div><div class="meta">142 contas · maio/2026</div><div class="ok">✓ importado</div></div>
+        <div class="fcard"><div class="ft"><span class="fi">▥</span> Razão</div><div class="meta">1.284 lançamentos</div><div class="ok">✓ importado</div></div>
+        <div class="fcard"><div class="ft"><span class="fi">▦</span> Extrato bancário</div><div class="meta">86 movimentos · 1 conta</div><div class="ok">✓ importado</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span class="t">Prévia do balancete</span></div>
+        <table>
+          <thead><tr><th>Conta</th><th>Descrição</th><th class="num">Saldo (R$)</th></tr></thead>
+          <tbody>
+            <tr><td>1.1.1.01</td><td>Caixa</td><td class="num">2.140,00</td></tr>
+            <tr><td>1.1.2.01</td><td>Bancos — conta movimento</td><td class="num">318.905,12</td></tr>
+            <tr><td>1.1.3.01</td><td>Clientes</td><td class="num">241.660,00</td></tr>
+            <tr><td>2.1.1.01</td><td>Fornecedores</td><td class="num">-3.480,00</td></tr>
+            <tr><td>2.3.01</td><td>Lucros acumulados</td><td class="num">42.180,00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="screen-foot"><span></span><button class="btn primary" data-go="1">Iniciar conciliação →</button></div>
+    </section>
+
+    <!-- 2 CONCILIAÇÃO -->
+    <section class="screen" id="s1">
+      <div class="sh"><div class="ey">Etapa 2 de 6</div><h1>Conciliação bancária</h1>
+        <p>Cruzamento automático entre o razão e o extrato. As divergências ficam destacadas para decisão.</p></div>
+      <div class="chips">
+        <div class="stat"><div class="v">86</div><div class="l">movimentos no extrato</div></div>
+        <div class="stat good"><div class="v">84</div><div class="l">conciliados</div></div>
+        <div class="stat warn"><div class="v">2</div><div class="l">divergências</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span class="t">Razão × Extrato</span>
+          <div class="seg" id="concSeg"><button class="on" data-f="all">Todos</button><button data-f="div">Só divergências</button></div>
+        </div>
+        <table>
+          <thead><tr><th>Data</th><th>Histórico (razão)</th><th>Extrato</th><th class="num">Valor (R$)</th><th>Status</th></tr></thead>
+          <tbody id="concBody">
+            <tr data-row="m"><td>12/05</td><td>Recebimento de cliente — NF 1042</td><td>Crédito</td><td class="num">14.320,00</td><td><span class="pill m">conciliado</span></td></tr>
+            <tr data-row="m"><td>12/05</td><td>Tarifa bancária</td><td>Débito</td><td class="num">-39,90</td><td><span class="pill m">conciliado</span></td></tr>
+            <tr data-row="m"><td>13/05</td><td>Pagamento a fornecedor — Beta TI</td><td>Débito</td><td class="num">-8.900,00</td><td><span class="pill m">conciliado</span></td></tr>
+            <tr data-row="d" class="diverg"><td>13/05</td><td>—  (sem lançamento no razão)</td><td>Crédito</td><td class="num">1.250,00</td><td><span class="pill d">divergência</span></td></tr>
+            <tr data-row="m"><td>20/05</td><td>Recebimento de cliente — NF 1051</td><td>Crédito</td><td class="num">36.500,00</td><td><span class="pill m">conciliado</span></td></tr>
+            <tr data-row="d" class="diverg"><td>28/05</td><td>Pagamento — sem obrigação registrada</td><td>Débito</td><td class="num">-3.480,00</td><td><span class="pill d">divergência</span></td></tr>
+            <tr data-row="m"><td>31/05</td><td>Folha de pagamento</td><td>Débito</td><td class="num">-58.200,00</td><td><span class="pill m">conciliado</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="screen-foot"><button class="btn ghost" data-go="0">← Voltar</button><button class="btn primary" data-go="2">Ver crítica do balancete →</button></div>
+    </section>
+
+    <!-- 3 CRÍTICA -->
+    <section class="screen" id="s2">
+      <div class="sh"><div class="ey">Etapa 3 de 6</div><h1>Crítica do balancete</h1>
+        <p>Três inconsistências identificadas. Cada uma exige a decisão do contador — o motor sinaliza, não corrige sozinho.</p></div>
+      <div class="issue high">
+        <div class="issue-top"><span class="sev alta">Alta</span><h3>Conta de PL com natureza incorreta</h3><span class="acct">2.3.01 · Lucros acumulados</span></div>
+        <p>A conta está cadastrada com <b>natureza 02 (Passivo)</b>. Contas de Patrimônio Líquido exigem <b>natureza 03</b> para compor a ECD e a DLPA. <b>Bloqueia a geração do arquivo da ECD.</b></p>
+      </div>
+      <div class="issue">
+        <div class="issue-top"><span class="sev media">Média</span><h3>Saldo invertido em Fornecedores</h3><span class="acct">2.1.1.01</span></div>
+        <p>Conta de natureza credora apresentando <b>saldo devedor de R$ 3.480,00</b>. Indício de pagamento registrado sem a obrigação correspondente.</p>
+      </div>
+      <div class="issue">
+        <div class="issue-top"><span class="sev media">Média</span><h3>Movimento bancário sem contrapartida</h3><span class="acct">Extrato · 13/05</span></div>
+        <p>Crédito de <b>R$ 1.250,00</b> identificado no extrato sem lançamento correspondente no razão. Precisa ser contabilizado para fechar a conciliação.</p>
+      </div>
+      <div class="screen-foot"><button class="btn ghost" data-go="1">← Voltar</button><button class="btn primary" data-go="3">Ver ajustes sugeridos →</button></div>
+    </section>
+
+    <!-- 4 SUGESTÕES -->
+    <section class="screen" id="s3">
+      <div class="sh"><div class="ey">Etapa 4 de 6</div><h1>Ajustes sugeridos</h1>
+        <p>Propostas geradas pelo motor. A revisão e a aprovação acontecem na próxima etapa.</p></div>
+      <div class="sug">
+        <div class="sug-top"><span class="tipo param">Correção de parametrização</span><span class="acct">2.3.01 · Lucros acumulados</span></div>
+        <div class="param-change"><span class="from">natureza 02 · Passivo</span> → <span class="to">natureza 03 · PL</span></div>
+        <div class="just"><b>Por quê:</b> contas de Patrimônio Líquido precisam de natureza 03 para a ECD ser gerada e a DLPA fechar corretamente. Não é lançamento contábil — é correção de cadastro.</div>
+      </div>
+      <div class="sug">
+        <div class="sug-top"><span class="tipo lanc">Lançamento de ajuste</span><span class="acct">R$ 3.480,00</span></div>
+        <div class="legs">
+          <span class="leg d"><span class="k">D</span>6.1.01 Despesas operacionais</span>
+          <span class="leg c"><span class="k">C</span>2.1.1.01 Fornecedores</span>
+          <span class="leg"><span class="k">Hist.</span>Reclassificação de pagamento sem obrigação registrada</span>
+        </div>
+        <div class="just"><b>Por quê:</b> normaliza o saldo invertido de Fornecedores, registrando a despesa que originou o pagamento.</div>
+      </div>
+      <div class="sug">
+        <div class="sug-top"><span class="tipo lanc">Lançamento de ajuste</span><span class="acct">R$ 1.250,00</span></div>
+        <div class="legs">
+          <span class="leg d"><span class="k">D</span>1.1.2.01 Bancos</span>
+          <span class="leg c"><span class="k">C</span>3.2.01 Outras receitas</span>
+          <span class="leg"><span class="k">Hist.</span>Registro de crédito bancário não contabilizado</span>
+        </div>
+        <div class="just"><b>Por quê:</b> contabiliza o crédito de 13/05 identificado na conciliação, zerando a divergência.</div>
+      </div>
+      <div class="screen-foot"><button class="btn ghost" data-go="2">← Voltar</button><button class="btn primary" data-go="4">Levar para aprovação →</button></div>
+    </section>
+
+    <!-- 5 APROVAÇÃO -->
+    <section class="screen" id="s4">
+      <div class="sh"><div class="ey">Etapa 5 de 6</div><h1>Aprovação do contador</h1>
+        <p>O checkpoint humano. Nada é enviado ao seu ERP sem passar por aqui. O histórico pode ser editado antes de aprovar.</p></div>
+
+      <div class="sug" data-id="nat">
+        <div class="sug-top"><span class="tipo param">Correção de parametrização</span><span class="acct">2.3.01 · Lucros acumulados</span></div>
+        <div class="param-change"><span class="from">natureza 02</span> → <span class="to">natureza 03</span></div>
+        <div class="sug-actions">
+          <button class="btn ok sm" onclick="setState('nat','approved')">Aprovar</button>
+          <button class="btn danger sm" onclick="setState('nat','rejected')">Rejeitar</button>
+          <span class="state-badge pending" id="b-nat">pendente</span>
+        </div>
+      </div>
+
+      <div class="sug" data-id="forn">
+        <div class="sug-top"><span class="tipo lanc">Lançamento de ajuste</span><span class="acct">R$ 3.480,00</span></div>
+        <div class="legs">
+          <span class="leg d"><span class="k">D</span>6.1.01 Despesas operacionais</span>
+          <span class="leg c"><span class="k">C</span>2.1.1.01 Fornecedores</span>
+        </div>
+        <div class="hist-row"><label>Histórico</label><input id="h-forn" value="Reclassificação de pagamento sem obrigação registrada"></div>
+        <div class="sug-actions">
+          <button class="btn ok sm" onclick="setState('forn','approved')">Aprovar</button>
+          <button class="btn danger sm" onclick="setState('forn','rejected')">Rejeitar</button>
+          <span class="state-badge pending" id="b-forn">pendente</span>
+        </div>
+      </div>
+
+      <div class="sug" data-id="cred">
+        <div class="sug-top"><span class="tipo lanc">Lançamento de ajuste</span><span class="acct">R$ 1.250,00</span></div>
+        <div class="legs">
+          <span class="leg d"><span class="k">D</span>1.1.2.01 Bancos</span>
+          <span class="leg c"><span class="k">C</span>3.2.01 Outras receitas</span>
+        </div>
+        <div class="hist-row"><label>Histórico</label><input id="h-cred" value="Registro de crédito bancário não contabilizado"></div>
+        <div class="sug-actions">
+          <button class="btn ok sm" onclick="setState('cred','approved')">Aprovar</button>
+          <button class="btn danger sm" onclick="setState('cred','rejected')">Rejeitar</button>
+          <span class="state-badge pending" id="b-cred">pendente</span>
+        </div>
+      </div>
+
+      <div class="screen-foot">
+        <span class="approve-counter"><b id="apprCount">0</b> de 3 itens aprovados</span>
+        <button class="btn primary" data-go="5">Aplicar aprovados e gerar retorno →</button>
+      </div>
+    </section>
+
+    <!-- 6 RETORNO -->
+    <section class="screen" id="s5">
+      <div class="sh"><div class="ey">Etapa 6 de 6</div><h1>Retorno ao seu ERP</h1>
+        <p>Os ajustes aprovados voltam para o ERP — por arquivo de importação ou via API. O ciclo fecha dentro do sistema.</p></div>
+
+      <div class="ret-grid">
+        <div class="ret-card">
+          <h3>▤ Arquivo de importação</h3>
+          <div class="desc">Modelo de <b>lançamentos contábeis</b> do seu ERP — uma linha por partida, com indicador D/C.</div>
+          <div class="preview-tbl" id="impPreview"></div>
+          <button class="btn ghost sm" id="dlBtn" style="align-self:flex-start">Baixar arquivo de importação (.csv)</button>
+        </div>
+        <div class="ret-card">
+          <h3>⇄ Envio via API</h3>
+          <div class="desc">Integração nativa — os lançamentos sobem direto, sem passo manual.</div>
+          <div class="code" id="apiBlock"><span class="mth">POST</span> /v1/lancamentos<br><span class="key">Authorization</span>: •••• <span class="key">homologação</span><br><br>— clique em simular para ver a resposta —</div>
+          <button class="btn ghost sm" id="apiBtn" style="align-self:flex-start;margin-top:12px">Simular envio</button>
+        </div>
+      </div>
+
+      <div class="note">⬡ <span><b>Parametrização:</b> a correção de natureza da conta 2.3.01 (02 → 03) é sinalizada para ajuste de cadastro no ERP — não entra no arquivo de lançamentos, porque não é um lançamento contábil.</span></div>
+
+      <div class="summary">
+        <div class="ic">✓</div>
+        <div class="st"><h3 id="sumTitle">Fechamento de maio concluído</h3>
+          <p id="sumText">Conciliação 100% após ajustes. Processado em segundos.</p></div>
+      </div>
+      <div class="screen-foot"><button class="btn ghost" data-go="4">← Voltar à aprovação</button><span></span></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const screens=[...document.querySelectorAll('.screen')];
+  const steps=[...document.querySelectorAll('.step')];
+  let cur=0;
+
+  function show(n){
+    n=Math.max(0,Math.min(screens.length-1,n));
+    cur=n;
+    screens.forEach((s,k)=>s.classList.toggle('on',k===n));
+    steps.forEach((s,k)=>{
+      s.classList.toggle('active',k===n);
+      s.classList.toggle('done',k<n);
+      const si=s.querySelector('.si');
+      if(si) si.textContent = (k<n) ? '✓' : (k+1);
+    });
+    if(n===5) buildRetorno();
+    const main=document.querySelector('.main'); if(main) main.scrollTop=0;
+  }
+  steps.forEach(s=>s.addEventListener('click',()=>show(+s.dataset.i)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.go)));
+
+  // arrow nav, ignore when typing in an input
+  document.addEventListener('keydown',e=>{
+    const tag=(e.target.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='textarea'||e.target.isContentEditable) return;
+    if(e.key==='ArrowRight'){e.preventDefault();show(cur+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();show(cur-1)}
+  });
+
+  // conciliação filter
+  const seg=document.getElementById('concSeg');
+  if(seg){
+    seg.addEventListener('click',e=>{
+      const btn=e.target.closest('button'); if(!btn) return;
+      seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));
+      const f=btn.dataset.f;
+      document.querySelectorAll('#concBody tr').forEach(tr=>{
+        tr.style.display=(f==='all'||tr.dataset.row==='d')?'':'none';
+      });
+    });
+  }
+
+  // approval state
+  const state={nat:'pending',forn:'pending',cred:'pending'};
+  const lancData={
+    forn:{data:'31/05/2026',deb:'6.1.01 Despesas operacionais',cred:'2.1.1.01 Fornecedores',valor:'3.480,00'},
+    cred:{data:'13/05/2026',deb:'1.1.2.01 Bancos',cred:'3.2.01 Outras receitas',valor:'1.250,00'}
+  };
+  window.setState=function(id,st){
+    state[id]=st;
+    const badge=document.getElementById('b-'+id);
+    if(badge){badge.className='state-badge '+st;badge.textContent=(st==='approved'?'aprovado':st==='rejected'?'rejeitado':'pendente');}
+    const card=document.querySelector('.sug[data-id="'+id+'"]');
+    if(card) card.style.opacity = (st==='rejected') ? '.55' : '1';
+    const c=document.getElementById('apprCount');
+    if(c) c.textContent=Object.values(state).filter(v=>v==='approved').length;
+  };
+
+  // build retorno from approvals
+  function approvedLancamentos(){
+    const out=[];
+    ['forn','cred'].forEach(id=>{
+      if(state[id]==='approved'){
+        const inp=document.getElementById('h-'+id);
+        out.push(Object.assign({},lancData[id],{hist: inp? inp.value : ''}));
+      }
+    });
+    return out;
+  }
+  // ---- layout de lançamentos contábeis (importação do ERP) ----
+  const EMPRESA="0001", LOTE="000001";
+  const HEADER_LANC="Codigo da empresa;Lote;Data do lancamento;Documento;Conta contabil;Centro de Custo;Indicador de Debito ou Credito;Historico do Lancamento;;Valor do Lancamento na 2a Moeda;Codigo da Segunda Moeda;Valor do Lancamento;Sequencia do Lancamento;Codigo do projeto;Codigo do Fornecedor;Codigo do Cliente;Numero do Titulo;Converter Moeda. [N] não converte e vazio converte;Historico Padrao;Hist. Padrao - Complemento 1;Hist. Padrao - Complemento 2;Hist. Padrao - Complemento 3;Excluir Lançamentos. [S]im Excluir/[N]ão Excluir.";
+  const dataERP=d=>(d||'').replace(/\//g,'');
+  const valorERP=v=>(v||'').replace(/\./g,'');
+  const contaCod=s=>(s||'').split(' ')[0];
+  function erpRows(){
+    const lancs=approvedLancamentos(); const rows=[]; let seq=0;
+    lancs.forEach(l=>{ seq++;
+      rows.push({data:dataERP(l.data),conta:contaCod(l.deb),dc:'D',valor:valorERP(l.valor),hist:l.hist,seq:seq});
+      rows.push({data:dataERP(l.data),conta:contaCod(l.cred),dc:'C',valor:valorERP(l.valor),hist:l.hist,seq:seq});
+    });
+    return rows;
+  }
+
+  function buildRetorno(){
+    const rows=erpRows();
+    const prev=document.getElementById('impPreview');
+    const dl=document.getElementById('dlBtn');
+    if(rows.length===0){
+      prev.innerHTML='<div class="empty">Nenhum lançamento aprovado ainda.<br>Volte à etapa de aprovação.</div>';
+      if(dl) dl.disabled=true;
+    }else{
+      let tr=rows.map(r=>'<tr><td>'+LOTE+'</td><td>'+r.data+'</td><td>'+r.conta+'</td><td style="text-align:center">'+r.dc+'</td><td class="num">'+r.valor+'</td></tr>').join('');
+      prev.innerHTML='<table><thead><tr><th>Lote</th><th>Data</th><th>Conta</th><th style="text-align:center">D/C</th><th class="num">Valor</th></tr></thead><tbody>'+tr+'</tbody></table>';
+      if(dl) dl.disabled=false;
+    }
+    const napr=Object.values(state).filter(v=>v==='approved').length;
+    const sumText=document.getElementById('sumText');
+    const param = state.nat==='approved' ? ' · 1 parametrização sinalizada' : '';
+    if(sumText) sumText.textContent = napr+' ajuste(s) aplicado(s)'+param+'. Conciliação 100% após ajustes. Processado em segundos.';
+  }
+
+  // download — layout de lançamentos contábeis (23 colunas, indicador D/C por linha)
+  const dlBtn=document.getElementById('dlBtn');
+  if(dlBtn){
+    dlBtn.addEventListener('click',()=>{
+      const rows=erpRows(); if(rows.length===0) return;
+      let csv='\uFEFF'+HEADER_LANC+'\n';
+      rows.forEach(r=>{
+        const c=new Array(23).fill('');
+        c[0]=EMPRESA; c[1]=LOTE; c[2]=r.data; c[4]=r.conta; c[6]=r.dc; c[7]=r.hist; c[11]=r.valor; c[12]=String(r.seq);
+        csv+=c.join(';')+'\n';
+      });
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='praja_lancamentos_contabeis_052026.csv';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+    });
+  }
+
+  // API simulation
+  const apiBtn=document.getElementById('apiBtn');
+  if(apiBtn){
+    apiBtn.addEventListener('click',()=>{
+      const n=approvedLancamentos().length;
+      const block=document.getElementById('apiBlock');
+      block.innerHTML='<span class="mth">POST</span> /v1/lancamentos<br><span class="key">Authorization</span>: •••• <span class="key">homologação</span><br><br>'+
+        '<span class="ok">201 Created</span><br>{ "status": "ok", "criados": '+n+' }<br><span style="color:#6f7d93">— simulação · ambiente de homologação —</span>';
+    });
+  }
+
+  show(0);
+})();
+</script>
+</body>
+</html>

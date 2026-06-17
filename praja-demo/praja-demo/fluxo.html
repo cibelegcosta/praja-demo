@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prajá Conecta — Fluxo de caixa projetado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --surface:#ffffff; --surface-2:#f6f8fc; --surface-3:#eff3f9;
+    --border:#e3e8f1; --border-2:#d3dbe8;
+    --ink:#14202f; --ink-2:#3e4a5c; --ink-3:#7c8799; --ink-4:#9aa4b4;
+    --navy:#152136;
+    --amber:#ff9e2c; --coral:#ff5e62; --grad:linear-gradient(118deg,#ff9e2c,#ff5e62);
+    --green:#1f9d6b; --green-bg:#e6f6ee; --red:#d8453f; --red-bg:#fdecea;
+    --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"Hanken Grotesk",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+    --shadow:0 1px 2px rgba(20,32,47,.04),0 6px 20px -8px rgba(20,32,47,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink-2);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .rings{width:26px;height:17px;position:relative;flex:0 0 auto}
+  .rings i{position:absolute;top:0;width:17px;height:17px;border-radius:50%;border:2px solid var(--amber)}
+  .rings i:last-child{left:9px;border-color:var(--coral);mix-blend-mode:screen}
+
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px clamp(18px,3.5vw,40px);
+          display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}
+  .topbar .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:16px;color:var(--ink)}
+  .topbar .brand span{color:var(--ink-3);font-weight:500}
+  .topbar .ttl{font-size:13px;color:var(--ink-3);padding-left:14px;border-left:1px solid var(--border);margin-left:2px}
+  .topbar .sp{margin-left:auto;display:flex;gap:10px}
+  .lnk{font-size:13px;color:var(--ink-3);text-decoration:none;padding:8px 12px;border-radius:8px;border:1px solid var(--border-2);transition:all .15s}
+  .lnk:hover{border-color:var(--ink-4);color:var(--ink)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3.5vw,38px)}
+  .head{margin-bottom:24px}
+  .head h1{font-family:var(--display);font-weight:600;font-size:clamp(22px,3vw,32px);color:var(--ink);letter-spacing:-.01em}
+  .head p{color:var(--ink-3);margin-top:7px;max-width:66ch;font-size:14.5px}
+
+  .grid{display:grid;grid-template-columns:370px 1fr;gap:22px;align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+  .card-h{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card-h .t{font-family:var(--display);font-weight:600;font-size:14.5px;color:var(--ink)}
+  .card-b{padding:16px 18px}
+  .sec+.sec{margin-top:16px}
+
+  label.fld{display:block;font-size:12px;color:var(--ink-3);margin-bottom:6px}
+  input,select{font-family:var(--body);font-size:13.5px;color:var(--ink);background:var(--surface);border:1px solid var(--border-2);
+               border-radius:8px;padding:9px 11px;width:100%}
+  input:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,158,44,.15)}
+  input[type=number]{font-family:var(--mono)}
+
+  .line{display:grid;grid-template-columns:1fr 116px 30px;gap:8px;align-items:center;margin-bottom:8px}
+  .line.pt{grid-template-columns:74px 1fr 106px 30px}
+  .line input,.line select{padding:8px 10px;font-size:13px}
+  .rm{background:none;border:none;color:var(--ink-4);cursor:pointer;font-size:17px;line-height:1;border-radius:7px;padding:4px;transition:all .15s}
+  .rm:hover{color:var(--red);background:var(--red-bg)}
+  .add{margin-top:4px;background:none;border:1px dashed var(--border-2);color:var(--ink-3);font-family:var(--body);font-size:12.5px;
+       padding:8px;width:100%;border-radius:8px;cursor:pointer;transition:all .15s}
+  .add:hover{border-color:var(--amber);color:var(--amber-d,#b9760b)}
+  .sub-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4);margin-bottom:9px;display:flex;justify-content:space-between}
+  .sub-h .sum{color:var(--ink-3)}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow)}
+  .kpi .l{font-size:11.5px;color:var(--ink-3)}
+  .kpi .v{font-family:var(--mono);font-size:19px;color:var(--ink);font-weight:500;margin-top:3px}
+  .kpi.good .v{color:var(--green)} .kpi.bad .v{color:var(--red)}
+  @media (max-width:520px){.kpis{grid-template-columns:1fr}}
+
+  .alert{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;border-radius:11px;margin-bottom:18px;font-size:13.5px;line-height:1.45}
+  .alert.warn{background:var(--red-bg);border:1px solid #f4cdca;color:#8f2723}
+  .alert.ok{background:var(--green-bg);border:1px solid #bce6d2;color:#0f6e4e}
+  .alert b{font-weight:600}
+
+  .chart-wrap{padding:8px 10px 0}
+  svg{display:block;width:100%;height:auto}
+
+  table{width:100%;border-collapse:collapse}
+  thead th{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-4);text-align:right;
+           padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font-weight:500}
+  thead th:first-child{text-align:left}
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--surface-3);font-size:13px;text-align:right;font-family:var(--mono);color:var(--ink-2)}
+  tbody td:first-child{text-align:left;font-family:var(--body);color:var(--ink);font-weight:500}
+  tbody tr:last-child td{border-bottom:none}
+  td.fim{color:var(--ink);font-weight:500} td.neg{color:var(--red)}
+  tr.row-neg{background:#fef7f6}
+
+  .cta{margin-top:22px;background:linear-gradient(118deg,rgba(255,158,44,.10),rgba(255,94,98,.08));border:1px solid #f1ddb4;
+       border-radius:14px;padding:22px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .cta .tx{flex:1;min-width:240px}
+  .cta h3{font-family:var(--display);font-weight:600;font-size:18px;color:var(--ink)}
+  .cta p{font-size:13.5px;color:var(--ink-2);margin-top:5px;max-width:54ch}
+  .btn{font-family:var(--body);font-weight:600;font-size:14px;border-radius:10px;padding:12px 20px;cursor:pointer;border:none;
+       background:var(--grad);color:#3a1503;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 12px -4px rgba(255,94,98,.5)}
+  .btn:hover{filter:brightness(1.04)}
+  .priv{margin-top:16px;font-family:var(--mono);font-size:11.5px;color:var(--ink-4);display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="./index.html" style="text-decoration:none"><span class="rings"><i></i><i></i></span>Prajá <span>Conecta</span></a>
+    <span class="ttl">Fluxo de caixa projetado</span>
+    <div class="sp">
+      <button class="lnk" id="clearBtn">Limpar</button>
+      <a class="lnk" href="./index.html">← Voltar ao site</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="head">
+      <h1>Quanto fôlego o seu caixa tem?</h1>
+      <p>Coloque seu saldo, suas entradas e saídas, e veja a projeção mês a mês — onde aperta, onde sobra, e em qual mês o caixa pode ficar negativo. A página abre com um exemplo; é só editar com os seus números.</p>
+    </div>
+
+    <div class="grid">
+      <!-- INPUTS -->
+      <div class="card">
+        <div class="card-h"><span class="t">Seus números</span></div>
+        <div class="card-b">
+          <div class="sec">
+            <label class="fld">Saldo inicial em caixa (R$)</label>
+            <input type="number" id="saldoInicial" step="any">
+          </div>
+          <div class="sec">
+            <label class="fld">Horizonte da projeção</label>
+            <select id="horizonte">
+              <option value="3">3 meses</option>
+              <option value="6">6 meses</option>
+              <option value="12">12 meses</option>
+            </select>
+          </div>
+          <div class="sec">
+            <div class="sub-h"><span>Entradas recorrentes / mês</span><span class="sum" id="sumIn"></span></div>
+            <div id="recInList"></div>
+            <button class="add" data-add="recIn">+ adicionar entrada</button>
+          </div>
+          <div class="sec">
+            <div class="sub-h"><span>Saídas recorrentes / mês</span><span class="sum" id="sumOut"></span></div>
+            <div id="recOutList"></div>
+            <button class="add" data-add="recOut">+ adicionar saída</button>
+          </div>
+          <div class="sec">
+            <div class="sub-h"><span>Lançamentos pontuais</span></div>
+            <div id="pontList"></div>
+            <button class="add" data-add="pont">+ adicionar pontual</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div>
+        <div class="kpis">
+          <div class="kpi" id="kSaldo"><div class="l">Saldo ao fim do período</div><div class="v">—</div></div>
+          <div class="kpi" id="kMenor"><div class="l">Menor saldo no período</div><div class="v">—</div></div>
+          <div class="kpi" id="kResultado"><div class="l">Resultado do período</div><div class="v">—</div></div>
+        </div>
+
+        <div id="alertBox"></div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-h"><span class="t">Saldo projetado ao fim de cada mês</span></div>
+          <div class="card-b chart-wrap"><div id="chart"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="t">Projeção mês a mês</span></div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Mês</th><th>Saldo inicial</th><th>Entradas</th><th>Saídas</th><th>Resultado</th><th>Saldo final</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="priv">⬡ Seus números não saem do navegador — nada é enviado nem salvo.</div>
+
+        <div class="cta">
+          <div class="tx">
+            <h3>Isso, alimentado sozinho pelo seu ERP.</h3>
+            <p>Essa projeção você montou digitando. Imagine ela atualizada automaticamente a partir dos lançamentos do seu sistema. É o que a Prajá constrói.</p>
+          </div>
+          <a class="btn" href="https://calendly.com/cibelegomesdacosta/30min" target="_blank" rel="noopener">Agendar conversa →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const fmt=v=>(v<0?'-':'')+'R$ '+Math.abs(Math.round(v)).toLocaleString('pt-BR');
+  const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n;};
+
+  const state={
+    saldoInicial:25000, horizonte:6,
+    recIn:[{nome:'Recebimentos de clientes',valor:78000}],
+    recOut:[{nome:'Folha de pagamento',valor:40000},{nome:'Fornecedores',valor:18000},{nome:'Impostos',valor:10000},{nome:'Despesas administrativas',valor:8000}],
+    pont:[{mes:2,nome:'Compra de equipamento',valor:30000,tipo:'saida'},{mes:3,nome:'Recebimento de projeto',valor:25000,tipo:'entrada'},{mes:4,nome:'13º / bônus',valor:20000,tipo:'saida'}]
+  };
+
+  function monthLabels(n){const d=new Date();const out=[];for(let i=0;i<n;i++){const idx=d.getMonth()+i;out.push(MESES[((idx%12)+12)%12]+'/'+String(d.getFullYear()+Math.floor(idx/12)).slice(2));}return out;}
+
+  // ---------- render inputs (não re-renderiza a cada tecla; só em add/remove/horizonte) ----------
+  function recRow(field,i,item){
+    return '<div class="line"><input data-f="'+field+'" data-i="'+i+'" data-k="nome" value="'+esc(item.nome)+'" placeholder="descrição">'+
+      '<input type="number" step="any" data-f="'+field+'" data-i="'+i+'" data-k="valor" value="'+item.valor+'">'+
+      '<button class="rm" data-rm="'+field+'" data-i="'+i+'" title="remover">×</button></div>';
+  }
+  function pontRow(i,item){
+    const n=state.horizonte, labels=monthLabels(n);
+    let opts='';for(let m=1;m<=n;m++)opts+='<option value="'+m+'"'+(item.mes===m?' selected':'')+'>'+labels[m-1]+'</option>';
+    return '<div class="line pt"><select data-f="pont" data-i="'+i+'" data-k="mes">'+opts+'</select>'+
+      '<input data-f="pont" data-i="'+i+'" data-k="nome" value="'+esc(item.nome)+'" placeholder="descrição">'+
+      '<input type="number" step="any" data-f="pont" data-i="'+i+'" data-k="valor" value="'+item.valor+'">'+
+      '<button class="rm" data-rm="pont" data-i="'+i+'" title="remover">×</button></div>'+
+      '<div class="line pt" style="margin-top:-2px;margin-bottom:10px"><span></span><select data-f="pont" data-i="'+i+'" data-k="tipo" style="grid-column:2 / span 2">'+
+      '<option value="entrada"'+(item.tipo==='entrada'?' selected':'')+'>entrada (+)</option>'+
+      '<option value="saida"'+(item.tipo==='saida'?' selected':'')+'>saída (−)</option></select><span></span></div>';
+  }
+  function esc(s){return String(s==null?'':s).replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+  function renderInputs(){
+    document.getElementById('saldoInicial').value=state.saldoInicial;
+    document.getElementById('horizonte').value=state.horizonte;
+    document.getElementById('recInList').innerHTML=state.recIn.map((it,i)=>recRow('recIn',i,it)).join('');
+    document.getElementById('recOutList').innerHTML=state.recOut.map((it,i)=>recRow('recOut',i,it)).join('');
+    document.getElementById('pontList').innerHTML=state.pont.map((it,i)=>pontRow(i,it)).join('');
+    bindInputs();
+  }
+  function bindInputs(){
+    document.querySelectorAll('[data-f]').forEach(el=>{
+      el.oninput=el.onchange=()=>{
+        const f=el.dataset.f,i=+el.dataset.i,k=el.dataset.k;
+        let v=el.value; if(k==='valor'||k==='mes')v=num(v);
+        state[f][i][k]=v; compute();
+      };
+    });
+    document.getElementById('saldoInicial').oninput=e=>{state.saldoInicial=num(e.target.value);compute();};
+    document.getElementById('horizonte').onchange=e=>{state.horizonte=+e.target.value;renderInputs();compute();};
+  }
+
+  // add / remove (delegação)
+  document.addEventListener('click',e=>{
+    const add=e.target.closest('[data-add]'); const rm=e.target.closest('[data-rm]');
+    if(add){
+      const t=add.dataset.add;
+      if(t==='recIn')state.recIn.push({nome:'',valor:0});
+      else if(t==='recOut')state.recOut.push({nome:'',valor:0});
+      else state.pont.push({mes:1,nome:'',valor:0,tipo:'saida'});
+      renderInputs();compute();
+    }
+    if(rm){const f=rm.dataset.rm,i=+rm.dataset.i;state[f].splice(i,1);renderInputs();compute();}
+  });
+
+  document.getElementById('clearBtn').onclick=()=>{
+    state.saldoInicial=0;state.recIn=[{nome:'',valor:0}];state.recOut=[{nome:'',valor:0}];state.pont=[];
+    renderInputs();compute();
+  };
+
+  // ---------- compute + render results ----------
+  function compute(){
+    const n=state.horizonte, labels=monthLabels(n);
+    const recIn=state.recIn.reduce((s,x)=>s+num(x.valor),0);
+    const recOut=state.recOut.reduce((s,x)=>s+num(x.valor),0);
+    document.getElementById('sumIn').textContent=fmt(recIn);
+    document.getElementById('sumOut').textContent=fmt(recOut);
+
+    let saldo=num(state.saldoInicial), minS=Infinity,minM='',firstNeg='',totRes=0;
+    const rows=[];
+    for(let m=1;m<=n;m++){
+      const offIn=state.pont.filter(p=>+p.mes===m&&p.tipo==='entrada').reduce((s,p)=>s+num(p.valor),0);
+      const offOut=state.pont.filter(p=>+p.mes===m&&p.tipo==='saida').reduce((s,p)=>s+num(p.valor),0);
+      const entradas=recIn+offIn, saidas=recOut+offOut, ini=saldo, res=entradas-saidas, fim=ini+res;
+      rows.push({label:labels[m-1],ini,entradas,saidas,res,fim});
+      totRes+=res; if(fim<minS){minS=fim;minM=labels[m-1];} if(fim<0&&!firstNeg)firstNeg=labels[m-1];
+      saldo=fim;
+    }
+    renderKPIs(rows,minS,minM,totRes);
+    renderAlert(firstNeg,minS,minM);
+    renderTable(rows);
+    renderChart(rows);
+  }
+
+  function setKPI(id,val,cls){const el=document.getElementById(id);el.className='kpi '+(cls||'');el.querySelector('.v').textContent=val;}
+  function renderKPIs(rows,minS,minM,totRes){
+    const last=rows.length?rows[rows.length-1].fim:0;
+    setKPI('kSaldo',fmt(last),last<0?'bad':'good');
+    setKPI('kMenor',fmt(minS)+(minM?'  ·  '+minM:''),minS<0?'bad':'');
+    setKPI('kResultado',(totRes>=0?'+':'')+fmt(totRes).replace('R$ ','R$ '),totRes<0?'bad':'good');
+  }
+  function renderAlert(firstNeg,minS,minM){
+    const box=document.getElementById('alertBox');
+    if(firstNeg) box.innerHTML='<div class="alert warn">⚠ <span><b>Atenção:</b> a projeção mostra caixa negativo a partir de <b>'+firstNeg+'</b> (menor saldo: '+fmt(minS)+'). Vale antecipar recebimentos ou renegociar saídas antes desse mês.</span></div>';
+    else box.innerHTML='<div class="alert ok">✓ <span>Nenhum mês com caixa negativo no período. Menor saldo: <b>'+fmt(minS)+'</b>'+(minM?' em '+minM:'')+'.</span></div>';
+  }
+  function renderTable(rows){
+    document.getElementById('tbody').innerHTML=rows.map(r=>
+      '<tr'+(r.fim<0?' class="row-neg"':'')+'><td>'+r.label+'</td><td>'+fmt(r.ini)+'</td><td>'+fmt(r.entradas)+'</td><td>'+fmt(r.saidas)+'</td>'+
+      '<td>'+(r.res>=0?'+':'')+fmt(r.res).replace('R$ ','R$ ')+'</td><td class="fim'+(r.fim<0?' neg':'')+'">'+fmt(r.fim)+'</td></tr>'
+    ).join('');
+  }
+  function renderChart(rows){
+    const W=Math.max(560, rows.length*78), H=260, padX=16, padTop=24, padBot=42, gw=(W-padX*2)/rows.length, bw=Math.min(46,gw*0.56);
+    const vals=rows.map(r=>r.fim);
+    const maxV=Math.max(0,...vals), minV=Math.min(0,...vals), range=(maxV-minV)||1, ch=H-padTop-padBot;
+    const y=v=>padTop+(maxV-v)/range*ch;
+    const zeroY=y(0);
+    let s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+    s+='<line x1="'+padX+'" y1="'+zeroY+'" x2="'+(W-padX)+'" y2="'+zeroY+'" stroke="#d3dbe8" stroke-width="1"/>';
+    rows.forEach((r,i)=>{
+      const cx=padX+gw*i+gw/2, val=r.fim, top=Math.min(zeroY,y(val)), hgt=Math.abs(y(val)-zeroY);
+      const col=val<0?'#d8453f':'#1f9d6b';
+      s+='<rect x="'+(cx-bw/2)+'" y="'+top+'" width="'+bw+'" height="'+Math.max(hgt,1)+'" rx="4" fill="'+col+'" opacity="0.92"/>';
+      const ly=val<0?(zeroY+hgt+16):(zeroY-hgt-8);
+      s+='<text x="'+cx+'" y="'+ly+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3e4a5c">'+fmt(val).replace('R$ ','')+'</text>';
+      s+='<text x="'+cx+'" y="'+(H-16)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#7c8799">'+r.label+'</text>';
+    });
+    s+='</svg>';
+    document.getElementById('chart').innerHTML=s;
+  }
+
+  renderInputs();
+  compute();
+})();
+</script>
+</body>
+</html>

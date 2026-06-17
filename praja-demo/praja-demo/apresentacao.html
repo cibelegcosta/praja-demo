@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prajá Conecta — Apresentação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0c121d; --navy-2:#131b2c; --surface:#172132; --surface-2:#1d2942;
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+    --ink:#f4efe6; --ink-mute:#9aa6bd; --ink-faint:#6b768c;
+    --amber:#ffb347; --coral:#ff5e62; --grad:linear-gradient(118deg,#ffb347 0%,#ff5e62 100%);
+    --green:#5dcaa5; --blue:#9fc6f2;
+    --display:"Bricolage Grotesque",serif; --body:"Hanken Grotesk",sans-serif; --mono:"JetBrains Mono",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--navy);color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+  .deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateY(12px);
+    transition:opacity .45s ease,transform .45s ease,visibility .45s;
+    overflow-y:auto;overflow-x:hidden;
+    background:
+      radial-gradient(120% 80% at 90% -10%,rgba(255,94,98,.10),transparent 58%),
+      radial-gradient(90% 70% at -5% 110%,rgba(255,179,71,.07),transparent 55%),
+      var(--navy);
+  }
+  .slide.active{opacity:1;visibility:visible;transform:none}
+  .inner{
+    min-height:100%;display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(34px,5vw,80px);padding-bottom:104px;box-sizing:border-box;
+  }
+  .slide.active .stagger>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+  .slide.active .stagger>*:nth-child(2){animation-delay:.08s}
+  .slide.active .stagger>*:nth-child(3){animation-delay:.16s}
+  .slide.active .stagger>*:nth-child(4){animation-delay:.24s}
+  .slide.active .stagger>*:nth-child(5){animation-delay:.32s}
+  .slide.active .stagger>*:nth-child(6){animation-delay:.40s}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.slide,.slide.active .stagger>*{transition:none;animation:none}}
+
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);
+          display:flex;align-items:center;gap:12px;margin-bottom:24px}
+  .kicker::before{content:"";width:24px;height:2px;background:var(--grad);border-radius:2px}
+  h1{font-family:var(--display);font-weight:700;line-height:1.05;letter-spacing:-.02em}
+  h2{font-family:var(--display);font-weight:600;line-height:1.1;letter-spacing:-.015em;font-size:clamp(30px,4.2vw,54px)}
+  .lead{color:var(--ink-mute);font-size:clamp(16px,1.5vw,20px);line-height:1.55;max-width:58ch}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .rings{width:18px;height:12px;position:relative;flex:0 0 auto;display:inline-block}
+  .rings i{position:absolute;top:0;width:12px;height:12px;border-radius:50%;border:1.6px solid var(--amber)}
+  .rings i:last-child{left:6px;border-color:var(--coral);mix-blend-mode:screen}
+
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:40;transition:width .45s ease}
+  .nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:40;
+       background:rgba(12,18,29,.72);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 15px}
+  .dots{display:flex;gap:7px}
+  .dots button{width:7px;height:7px;border-radius:50%;border:none;cursor:pointer;background:var(--line-2);transition:all .3s;padding:0}
+  .dots button.on{background:var(--grad);width:22px;border-radius:4px}
+  .arrow{background:none;border:1px solid var(--line-2);color:var(--ink-mute);width:30px;height:30px;border-radius:50%;
+         cursor:pointer;display:grid;place-items:center;font-size:15px;transition:all .2s}
+  .arrow:hover{border-color:var(--amber);color:var(--amber)}
+  .counter{font-family:var(--mono);font-size:12px;color:var(--ink-mute);min-width:44px;text-align:center}
+
+  /* cover */
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:38px}
+  .brand .rings{width:40px;height:26px}
+  .brand .rings i{width:26px;height:26px;border-width:2.4px}.brand .rings i:last-child{left:13px}
+  .brand .name{font-family:var(--display);font-weight:700;font-size:23px}.brand .name span{color:var(--ink-mute);font-weight:400}
+  .cover h1{font-size:clamp(40px,6.4vw,82px);max-width:14ch}
+  .cover .sub{margin-top:26px;font-size:clamp(16px,1.6vw,22px);color:var(--ink-mute);max-width:48ch;line-height:1.5}
+  .cover .meta{margin-top:46px;display:flex;gap:12px;flex-wrap:wrap}
+  .chip{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink-mute);border:1px solid var(--line-2);
+        border-radius:999px;padding:9px 15px}
+  .chip b{color:var(--amber);font-weight:500}
+
+  .points{list-style:none;margin-top:30px;display:flex;flex-direction:column;gap:18px;max-width:64ch}
+  .points li{display:flex;gap:14px;align-items:flex-start;font-size:clamp(15px,1.45vw,18px);line-height:1.5;color:var(--ink)}
+  .points .n{flex:0 0 auto;font-family:var(--mono);font-size:13px;color:var(--amber);margin-top:3px;min-width:20px}
+  .points li b{font-weight:600}
+  .closing-line{margin-top:28px;font-size:clamp(15px,1.5vw,19px);color:var(--ink);max-width:58ch;
+                border-left:2px solid;border-image:var(--grad) 1;padding-left:18px;line-height:1.5}
+
+  /* what we are */
+  .how{margin-top:28px;font-family:var(--mono);font-size:12.5px;color:var(--ink-faint);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .how b{color:var(--ink-mute);font-weight:500}.how .sep{color:var(--amber)}
+
+  /* fronts */
+  .fronts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+  .front{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden}
+  .front.lead-card{border-color:rgba(255,179,71,.45)}
+  .front.lead-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad)}
+  .front .tagline{position:absolute;top:18px;right:18px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--amber)}
+  .front .fi{width:38px;height:38px;border-radius:11px;background:var(--surface-2);display:grid;place-items:center;font-size:18px;color:var(--amber)}
+  .front h3{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.15}
+  .front p{color:var(--ink-mute);font-size:13px;line-height:1.45}
+
+  /* who */
+  .who-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  .wcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:9px}
+  .wcard .wt{font-family:var(--display);font-weight:600;font-size:16px;color:var(--amber)}
+  .wcard p{color:var(--ink-mute);font-size:14px;line-height:1.45}
+
+  /* flow */
+  .flow{display:flex;align-items:stretch;gap:12px;margin-top:28px;flex-wrap:wrap}
+  .ferp{background:linear-gradient(180deg,rgba(55,138,221,.14),rgba(55,138,221,.05));border:1px solid rgba(133,183,235,.4);
+        border-radius:14px;padding:18px 20px;min-width:160px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+  .ferp .ft{font-family:var(--display);font-weight:600;font-size:15px;color:var(--blue)}
+  .ferp .fs{font-family:var(--mono);font-size:11px;color:var(--ink-mute)}
+  .fpraja{flex:1;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .fpraja .flab{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .fsteps{display:flex;gap:8px;flex-wrap:wrap}
+  .fstep{font-size:12.5px;background:var(--navy-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink)}
+  .fstep.appr{border-color:rgba(255,179,71,.4);color:var(--amber)}
+  .flow-cap{margin-top:20px;font-size:14.5px;color:var(--ink-mute)}
+  .flow-cap b{color:var(--ink);font-weight:600}
+
+  /* modules */
+  .mods{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+  .mod{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .mod .mh{display:flex;align-items:baseline;gap:10px}
+  .mod .mn{font-family:var(--mono);font-size:12px;color:var(--ink-faint)}
+  .mod .mt{font-family:var(--display);font-weight:600;font-size:17px}
+  .mod p{color:var(--ink-mute);font-size:13.5px;line-height:1.45}
+  .mod.appr{border-color:rgba(255,179,71,.38)}.mod.appr .mt{color:var(--amber)}
+
+  /* prototype */
+  .proto{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,4vw,56px);align-items:center}
+  .proto .points{margin-top:24px}.proto .points .n{color:var(--green)}
+  .fict{margin-top:26px;font-family:var(--mono);font-size:12px;color:var(--amber);background:rgba(255,179,71,.1);
+        border:1px solid rgba(255,179,71,.3);border-radius:10px;padding:11px 14px;display:inline-flex;gap:9px;align-items:center}
+  .mock{background:var(--surface);border:1px solid var(--line-2);border-radius:16px;overflow:hidden;box-shadow:0 26px 60px -30px rgba(0,0,0,.7)}
+  .mock-bar{display:flex;align-items:center;gap:8px;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--navy-2)}
+  .mock-bar .tl{display:flex;gap:6px}.mock-bar .tl i{width:9px;height:9px;border-radius:50%;background:var(--line-2)}
+  .mock-bar .url{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-left:6px}
+  .mock-body{padding:18px}
+  .mock-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .mock-h .t{font-family:var(--display);font-weight:600;font-size:15px}
+  .badge{font-family:var(--mono);font-size:10.5px;padding:5px 10px;border-radius:999px;background:rgba(255,179,71,.15);color:var(--amber)}
+  .rt{width:100%;border-collapse:collapse;font-size:12.5px}
+  .rt th{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  .rt td{padding:9px 8px;border-bottom:1px solid var(--line);color:var(--ink-mute)}
+  .rt .v{font-family:var(--mono);color:var(--ink)}
+  .mtag{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:6px}
+  .mtag.m{background:rgba(93,202,165,.14);color:var(--green)}.mtag.d{background:rgba(255,94,98,.16);color:#ff8c8e}
+
+  /* closing possibilities */
+  .close-line{margin-top:26px;font-size:clamp(15px,1.55vw,19px);color:var(--ink);max-width:56ch;line-height:1.55}
+  .close-soft{margin-top:22px;font-family:var(--display);font-weight:600;font-size:clamp(18px,2vw,26px);max-width:24ch;line-height:1.25}
+  .close-meta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:1150px){.fronts{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:900px){
+    .who-grid,.mods{grid-template-columns:1fr}
+    .proto{grid-template-columns:1fr}
+  }
+  @media (max-width:680px){.fronts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 · COVER -->
+  <section class="slide active"><div class="inner cover stagger">
+    <div class="brand"><span class="rings"><i></i><i></i></span><span class="name">Prajá <span>Conecta</span></span></div>
+    <h1>Automação contábil <span class="grad-text">com inteligência</span></h1>
+    <p class="sub">Quem somos — e o que já é possível fazer sobre o MXM-Webmanager.</p>
+    <div class="meta">
+      <span class="chip">Apresentação · <b>MXM Sistemas</b></span>
+      <span class="chip">Cibele da Costa · <b>prajaconecta.com.br</b></span>
+    </div>
+  </div></section>
+
+  <!-- 2 · O QUE É A PRAJÁ CONECTA -->
+  <section class="slide"><div class="inner stagger">
+    <div class="kicker">Quem somos</div>
+    <h2>A Prajá Conecta automatiza a controladoria.</h2>
+    <p class="lead" style="margin-top:18px">Desenhamos e construímos ferramentas que tiram o trabalho braçal do time contábil — fazendo <b style="color:var(--ink)">IA, ERP e processo conviverem</b> de forma harmônica. Foco em empresas de médio porte, o mesmo perfil da base MXM.</p>
+    <div class="how"><b>Como trabalhamos:</b> diagnóstico <span class="sep">→</span> produto <span class="sep">→</span> automação contínua</div>
+  </div></section>
+
+  <!-- 3 · AS FRENTES / POSSIBILIDADES -->
+  <section class="slide"><div class="inner stagger">
+    <div class="kicker">As possibilidades</div>
+    <h2>As frentes onde a automação entra.</h2>
+    <div class="fronts">
+      <div class="front lead-card">
+        <span class="tagline">DEMONSTRO HOJE</span>
+        <div class="fi">◷</div>
+        <h3>Fechamento</h3>
+        <p>O Pacote Dia 5: conciliação, crítica e ajustes para fechar o mês em menos dias. O carro-chefe.</p>
+      </div>
+      <div class="front">
+        <div class="fi">§</div>
+        <h3>Fiscal</h3>
+        <p>Automação de obrigações e conferências — apurações e cruzamentos que reduzem risco em auditoria.</p>
+      </div>
+      <div class="front">
+        <div class="fi">▦</div>
+        <h3>Interfaces sob medida</h3>
+        <p>Telas amigáveis sobre as rotinas do MXM — organizando a informação antes de chegar no ERP e resolvendo incômodos do cliente.</p>
+      </div>
+      <div class="front">
+        <div class="fi">◎</div>
+        <h3>Sucesso do cliente</h3>
+        <p>Adoção e retenção da base: transformar o cliente que usa pouco em cliente que não troca de ERP.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 4 · QUEM ESTÁ POR TRÁS -->
+  <section class="slide"><div class="inner stagger">
+    <div class="kicker">Quem está por trás</div>
+    <h2>Cibele da Costa</h2>
+    <p class="lead" style="margin-top:18px">Conheço o fechamento e o sistema dos dois lados da mesa — de quem implanta e de quem usa.</p>
+    <div class="who-grid">
+      <div class="wcard"><span class="wt">4 anos de MXM-Webmanager</span><p>Implantação do ERP em clientes de médio porte — de Analista de Implementação a Analista de Negócios.</p></div>
+      <div class="wcard"><span class="wt">Controladoria de verdade</span><p>Setor regulado, ECD/ECF, conciliação contábil e ponto focal de due diligence em M&A.</p></div>
+      <div class="wcard"><span class="wt">Automação com IA</span><p>Construo ferramentas contábeis com Python, FastAPI e a API da Anthropic. É o que vou demonstrar.</p></div>
+    </div>
+  </div></section>
+
+  <!-- 5 · PACOTE DIA 5 (FLUXO) -->
+  <section class="slide"><div class="inner stagger">
+    <div class="kicker">O carro-chefe</div>
+    <h2>Pacote Dia 5</h2>
+    <p class="lead" style="margin-top:16px">O objetivo é direto: comprimir o ciclo de fechamento. A IA faz a conferência braçal; o contador faz o julgamento.</p>
+    <div class="flow">
+      <div class="ferp"><span class="ft">MXM-Webmanager</span><span class="fs">exporta balancete, razão, extrato</span></div>
+      <div class="fpraja">
+        <span class="flab">Camada Prajá</span>
+        <div class="fsteps">
+          <span class="fstep">Concilia</span>
+          <span class="fstep">Critica</span>
+          <span class="fstep">Sugere</span>
+          <span class="fstep appr">Contador aprova</span>
+        </div>
+      </div>
+      <div class="ferp"><span class="ft">MXM-Webmanager</span><span class="fs">recebe via API ou importação XLS</span></div>
+    </div>
+    <p class="flow-cap"><b>O ERP continua no centro.</b> A Prajá orbita o sistema — não substitui, não tira o dado para fora do controle.</p>
+  </div></section>
+
+  <!-- 6 · MÓDULOS DO MVP -->
+  <section class="slide"><div class="inner stagger">
+    <div class="kicker">O que tem dentro</div>
+    <h2>Os módulos do MVP</h2>
+    <div class="mods">
+      <div class="mod"><div class="mh"><span class="mn">01</span><span class="mt">Ingestão</span></div><p>Lê balancete, razão e extrato no formato que o MXM-Webmanager já exporta.</p></div>
+      <div class="mod"><div class="mh"><span class="mn">02</span><span class="mt">Conciliação</span></div><p>Cruza razão × extrato, casa os lançamentos e aponta as divergências.</p></div>
+      <div class="mod"><div class="mh"><span class="mn">03</span><span class="mt">Crítica</span></div><p>Sinaliza saldo invertido, natureza de conta incorreta e lançamento órfão.</p></div>
+      <div class="mod"><div class="mh"><span class="mn">04</span><span class="mt">Sugestão</span></div><p>Propõe o ajuste — débito, crédito, histórico e valor — com justificativa.</p></div>
+      <div class="mod appr"><div class="mh"><span class="mn">05</span><span class="mt">Aprovação</span></div><p>O contador revisa e libera. Nada sobe ao ERP sem o checkpoint humano.</p></div>
+      <div class="mod"><div class="mh"><span class="mn">06</span><span class="mt">Retorno</span></div><p>Gera o lançamento no layout MXM — arquivo de importação ou via API.</p></div>
+    </div>
+  </div></section>
+
+  <!-- 7 · A DEMONSTRAÇÃO -->
+  <section class="slide"><div class="inner stagger">
+    <div class="kicker">A demonstração</div>
+    <div class="proto">
+      <div>
+        <h2 style="font-size:clamp(26px,3.6vw,44px)">Um protótipo funcional, navegável.</h2>
+        <ul class="points">
+          <li><span class="n">›</span><span>Uma empresa fictícia, com um mês completo de movimento.</span></li>
+          <li><span class="n">›</span><span>Fluxo ponta a ponta: importa → concilia → critica → sugere → aprova → gera o retorno.</span></li>
+          <li><span class="n">›</span><span>Inconsistências plantadas de propósito, para a crítica encontrar ao vivo.</span></li>
+          <li><span class="n">›</span><span>A conciliação de um mês inteiro roda em segundos.</span></li>
+        </ul>
+        <span class="fict">⬡ Demonstração com dados fictícios — não representa cliente real.</span>
+      </div>
+      <div class="mock">
+        <div class="mock-bar"><span class="tl"><i></i><i></i><i></i></span><span class="url">protótipo · conciliação</span></div>
+        <div class="mock-body">
+          <div class="mock-h"><span class="t">Conciliação · maio</span><span class="badge">dados fictícios</span></div>
+          <table class="rt">
+            <thead><tr><th>Razão</th><th>Extrato</th><th>Valor</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Recebimento cliente</td><td>Crédito 12/05</td><td class="v">14.320,00</td><td><span class="mtag m">match</span></td></tr>
+              <tr><td>Tarifa bancária</td><td>Débito 12/05</td><td class="v">−39,90</td><td><span class="mtag m">match</span></td></tr>
+              <tr><td>Pagto fornecedor</td><td>Débito 13/05</td><td class="v">−8.900,00</td><td><span class="mtag m">match</span></td></tr>
+              <tr><td>—</td><td>Crédito 13/05</td><td class="v">1.250,00</td><td><span class="mtag d">divergência</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 8 · ONDE ISSO ABRE -->
+  <section class="slide"><div class="inner stagger">
+    <div class="kicker">O que isso abre</div>
+    <h2>Onde a IA pode elevar o <span class="grad-text">MXM-Webmanager</span>.</h2>
+    <ul class="points">
+      <li><span class="n">›</span><span><b>Fechamento</b> que leva menos dias — cliente que fecha rápido permanece.</span></li>
+      <li><span class="n">›</span><span><b>Fiscal</b> com menos risco — conferências e apurações automatizadas.</span></li>
+      <li><span class="n">›</span><span><b>Interfaces</b> mais amigáveis sobre as rotinas do MXM — menos atrito, mais adoção.</span></li>
+      <li><span class="n">›</span><span><b>Adoção</b> mais profunda do sistema — o cliente que usa mais não troca de ERP.</span></li>
+    </ul>
+    <p class="closing-line">A MXM entra numa nova fase com a Vela LatAm. É um bom momento para o sistema ganhar uma camada de IA já pronta — sem alocar o time de engenharia.</p>
+    <p class="close-soft">Vim mostrar o que já é possível. Onde fizer sentido, seguimos a conversa.</p>
+    <div class="close-meta">
+      <span class="chip">Cibele da Costa · <b>prajaconecta.com.br</b></span>
+    </div>
+  </div></section>
+
+</div>
+
+<div class="nav">
+  <button class="arrow" id="prev" aria-label="Anterior">‹</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">01 / 08</span>
+  <button class="arrow" id="next" aria-label="Próximo">›</button>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dotsWrap=document.getElementById('dots');
+  const counter=document.getElementById('counter');
+  const prog=document.getElementById('prog');
+  let i=0;
+  slides.forEach((_,n)=>{const b=document.createElement('button');b.onclick=()=>go(n);dotsWrap.appendChild(b)});
+  const dots=[...dotsWrap.children];
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>{s.classList.toggle('active',k===i);if(k===i)s.scrollTop=0});
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    counter.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+    prog.style.width=((i+1)/slides.length*100)+'%';
+  }
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}
+    if(e.key==='Home'){e.preventDefault();go(0)} if(e.key==='End'){e.preventDefault();go(slides.length-1)}
+  });
+  let sx=0,sy=0;
+  document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy))go(i+(dx<0?1:-1));
+  },{passive:true});
+  go(0);
+</script>
+</body>
+</html>

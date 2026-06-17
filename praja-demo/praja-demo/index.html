@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prajá Conecta — Automação para controladoria e finanças</title>
+<meta name="description" content="A Prajá Conecta automatiza o trabalho braçal do time contábil — IA, ERP e processo convivendo. Para empresas de médio porte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0c121d; --navy-2:#101826; --surface:#172132; --surface-2:#1d2942;
+    --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
+    --ink:#f4efe6; --ink-mute:#9aa6bd; --ink-faint:#6b768c;
+    --amber:#ffb347; --coral:#ff5e62; --grad:linear-gradient(118deg,#ffb347 0%,#ff5e62 100%);
+    --green:#5dcaa5; --blue:#9fc6f2;
+    --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"Hanken Grotesk",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--navy);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,5vw,48px)}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);
+          display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .kicker::before{content:"";width:24px;height:2px;background:var(--grad);border-radius:2px}
+  h2{font-family:var(--display);font-weight:600;font-size:clamp(28px,4vw,46px);line-height:1.1;letter-spacing:-.015em}
+  .lead{color:var(--ink-mute);font-size:clamp(16px,1.5vw,19px);line-height:1.6;max-width:62ch}
+  .rings{width:30px;height:20px;position:relative;flex:0 0 auto;display:inline-block}
+  .rings i{position:absolute;top:0;width:20px;height:20px;border-radius:50%;border:2.1px solid var(--amber)}
+  .rings i:last-child{left:10px;border-color:var(--coral);mix-blend-mode:screen}
+
+  /* nav */
+  header{position:sticky;top:0;z-index:50;background:rgba(12,18,29,.78);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:18px;padding:15px 0}
+  .nav .brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:700;font-size:18px}
+  .nav .brand span{color:var(--ink-mute);font-weight:500}
+  .nav .links{margin-left:auto;display:flex;gap:26px;align-items:center}
+  .nav .links a{font-size:14px;color:var(--ink-mute);transition:color .15s}
+  .nav .links a:hover{color:var(--ink)}
+  .btn{font-family:var(--body);font-weight:600;font-size:14px;border-radius:10px;padding:11px 18px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+  .btn.primary{background:var(--grad);color:#2a1206;box-shadow:0 4px 16px -6px rgba(255,94,98,.5)}
+  .btn.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border-color:var(--line-2);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--amber);color:var(--amber)}
+  @media (max-width:760px){.nav .links a:not(.btn){display:none}}
+
+  section{padding:clamp(64px,9vw,118px) 0}
+  .divider{border-top:1px solid var(--line)}
+
+  /* hero */
+  .hero{padding-top:clamp(56px,8vw,96px);background:
+      radial-gradient(120% 70% at 88% -10%,rgba(255,94,98,.12),transparent 56%),
+      radial-gradient(80% 60% at -5% 40%,rgba(255,179,71,.08),transparent 55%)}
+  .hero h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,6.6vw,78px);line-height:1.04;letter-spacing:-.025em;max-width:16ch}
+  .hero .sub{margin-top:24px;font-size:clamp(17px,1.7vw,22px);color:var(--ink-mute);max-width:50ch;line-height:1.55}
+  .hero .cta{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap}
+  .hero .trust{margin-top:46px;display:flex;gap:24px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--ink-faint)}
+  .hero .trust span{display:flex;align-items:center;gap:9px}
+  .hero .trust b{color:var(--amber);font-weight:500}
+
+  /* problema */
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:42px}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:11px}
+  .pcard .ic{width:40px;height:40px;border-radius:11px;background:var(--surface-2);display:grid;place-items:center;color:var(--amber);font-size:19px}
+  .pcard h3{font-family:var(--display);font-weight:600;font-size:18px}
+  .pcard p{color:var(--ink-mute);font-size:14px;line-height:1.5}
+
+  /* frentes */
+  .fronts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:42px}
+  .front{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;transition:all .2s}
+  .front:hover{border-color:var(--line-2);transform:translateY(-3px)}
+  .front.lead-card{border-color:rgba(255,179,71,.4)}
+  .front.lead-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad)}
+  .front .tag{position:absolute;top:18px;right:18px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--amber)}
+  .front .fi{width:38px;height:38px;border-radius:11px;background:var(--surface-2);display:grid;place-items:center;font-size:18px;color:var(--amber)}
+  .front h3{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.15}
+  .front p{color:var(--ink-mute);font-size:13px;line-height:1.45}
+
+  /* como funciona */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:42px}
+  .stp{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:10px}
+  .stp .num{font-family:var(--display);font-weight:700;font-size:34px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stp h3{font-family:var(--display);font-weight:600;font-size:18px}
+  .stp p{color:var(--ink-mute);font-size:14px;line-height:1.5}
+
+  /* demonstração */
+  #demonstracao{background:linear-gradient(180deg,var(--navy),var(--navy-2))}
+  .demo-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:42px}
+  a.demo-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px;display:flex;flex-direction:column;gap:14px;transition:all .2s;position:relative;overflow:hidden}
+  a.demo-card:hover{border-color:var(--line-2);transform:translateY(-3px);background:var(--surface-2)}
+  a.demo-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad);opacity:0;transition:opacity .2s}
+  a.demo-card:hover::before{opacity:1}
+  .demo-card .ic{width:48px;height:48px;border-radius:13px;background:var(--surface-2);display:grid;place-items:center;font-size:23px;color:var(--amber)}
+  a.demo-card:hover .ic{background:rgba(255,179,71,.12)}
+  .demo-card .n{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);letter-spacing:.08em}
+  .demo-card h3{font-family:var(--display);font-weight:600;font-size:22px}
+  .demo-card p{color:var(--ink-mute);font-size:14px;line-height:1.5;flex:1}
+  .demo-card .go{font-family:var(--mono);font-size:13px;color:var(--amber);display:flex;align-items:center;gap:8px}
+  .demo-note{margin-top:20px;font-family:var(--mono);font-size:12px;color:#ffd9a0;display:flex;gap:8px;align-items:center}
+  .chip{font-family:var(--mono);font-size:11.5px;color:var(--ink-mute);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;letter-spacing:.02em}
+
+  /* fundadora */
+  .founder{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(28px,5vw,64px);align-items:center}
+  .fphoto{position:relative;border:1px solid var(--line);border-radius:20px;aspect-ratio:4/5;overflow:hidden;background:var(--surface)}
+  .fphoto img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+  .fphoto .cap{position:absolute;left:0;right:0;bottom:0;padding:24px;background:linear-gradient(180deg,rgba(12,18,29,0) 0%,rgba(12,18,29,.55) 45%,rgba(12,18,29,.92) 100%)}
+  .fphoto .cap .nm{font-family:var(--display);font-weight:700;font-size:22px}
+  .fphoto .cap .role{font-family:var(--mono);font-size:11.5px;color:var(--amber);letter-spacing:.08em;margin-top:4px}
+  .fbio .quote{font-family:var(--display);font-weight:500;font-size:clamp(20px,2.4vw,28px);line-height:1.3;letter-spacing:-.01em;margin:18px 0 22px}
+  .creds{display:flex;flex-direction:column;gap:13px}
+  .creds li{list-style:none;display:flex;gap:12px;color:var(--ink-mute);font-size:14.5px;line-height:1.45}
+  .creds .d{color:var(--green);flex:0 0 auto}
+
+  /* cta final */
+  .final{text-align:center;background:
+      radial-gradient(90% 120% at 50% 0%,rgba(255,94,98,.12),transparent 60%)}
+  .final h2{max-width:20ch;margin:0 auto}
+  .final p{margin:18px auto 32px;max-width:48ch;color:var(--ink-mute);font-size:17px}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);padding:38px 0}
+  .frow{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+  .frow .brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:700;font-size:17px}
+  .frow .brand span{color:var(--ink-mute);font-weight:500}
+  .frow .meta{display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-mute)}
+  .frow .meta a:hover{color:var(--amber)}
+  .fnote{margin-top:18px;font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+
+  @media (max-width:900px){.pgrid,.steps,.fronts,.demo-cards,.founder{grid-template-columns:1fr}}
+  @media (max-width:1100px) and (min-width:901px){.fronts{grid-template-columns:repeat(2,1fr)}}
+  /* funcionalidades */
+  .func-filters{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 22px}
+  .func-filters button{font-family:var(--body);font-size:13.5px;color:var(--ink-mute);background:var(--navy-2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;transition:all .15s}
+  .func-filters button:hover{border-color:var(--line-2);color:var(--ink)}
+  .func-filters button.on{background:var(--ink);color:var(--navy);border-color:var(--ink);font-weight:600}
+  .func-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .func-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .16s ease,border-color .16s}
+  .func-card:hover{transform:translateY(-3px);border-color:var(--line-2)}
+  .func-top{padding:15px 16px 0;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .func-chip{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;font-weight:500}
+  .func-chip.fin{background:rgba(91,155,240,.16);color:#9fc6f2}
+  .func-chip.cs{background:rgba(93,202,165,.16);color:#7fdcbd}
+  .func-chip.gestor{background:rgba(255,179,71,.16);color:#ffc97a}
+  .func-chip.contabil{background:rgba(255,94,98,.16);color:#ff9598}
+  .func-chip.eff{margin-left:auto;background:rgba(93,202,165,.16);color:#7fdcbd}
+  .func-viz{margin:13px 16px 0;background:#f4f7fc;border:1px solid rgba(0,0,0,.05);border-radius:11px;height:96px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .func-viz svg{width:100%;height:100%}
+  .func-body{padding:13px 16px 17px}
+  .func-body h3{font-family:var(--display);font-weight:600;font-size:17px;color:var(--ink)}
+  .func-body .d{font-size:13.5px;color:var(--ink-mute);margin-top:5px;line-height:1.45}
+  .func-body .v{font-size:12.5px;color:var(--ink-faint);margin-top:11px;padding-top:11px;border-top:1px solid var(--line);display:flex;gap:6px}
+  .func-body .v b{color:var(--ink)}
+  .func-hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#topo"><span class="rings"><i></i><i></i></span>Prajá <span>Conecta</span></a>
+    <nav class="links">
+      <a href="#fazemos">O que fazemos</a>
+      <a href="#frentes">Frentes</a>
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#demonstracao">Demonstração</a>
+      <a href="#ferramenta">Ferramenta</a>
+      <a class="btn primary" href="https://calendly.com/cibelegomesdacosta/30min" target="_blank" rel="noopener">Agendar conversa</a>
+    </nav>
+  </div>
+</header>
+
+<a id="topo"></a>
+<section class="hero">
+  <div class="wrap">
+    <div class="kicker">Automação para controladoria e finanças</div>
+    <h1>Inteligência aplicada à <span class="grad-text">controladoria</span></h1>
+    <p class="sub">A Prajá Conecta tira o trabalho braçal do time contábil — fazendo IA, ERP e processo conviverem de forma harmônica. Para empresas de médio porte que querem fechar mais rápido, com menos risco.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://calendly.com/cibelegomesdacosta/30min" target="_blank" rel="noopener">Agendar conversa →</a>
+      <a class="btn ghost" href="#demonstracao">Ver demonstração</a>
+    </div>
+    <div class="trust">
+      <span><b>9 anos</b> em rotinas contábeis e fiscais</span>
+      <span><b>4 anos</b> de implantação de ERP</span>
+      <span>IA aplicada com <b>resultado</b></span>
+    </div>
+  </div>
+</section>
+
+<section id="problema" class="divider">
+  <div class="wrap">
+    <div class="kicker">O problema</div>
+    <h2>O fechamento consome dias que<br>deveriam ser de análise.</h2>
+    <div class="pgrid">
+      <div class="pcard"><div class="ic">◷</div><h3>Tempo preso em conferência</h3><p>Conciliar razão contra extratos linha a linha toma dias que poderiam ir para a tomada de decisão.</p></div>
+      <div class="pcard"><div class="ic">⚠</div><h3>Erro caro e tardio</h3><p>Saldo invertido, natureza de conta errada, lançamento órfão — só aparecem no fim, quando já travam o fechamento.</p></div>
+      <div class="pcard"><div class="ic">↻</div><h3>Retrabalho todo mês</h3><p>O mesmo esforço se repete no ciclo seguinte. Nada do conhecimento do fechamento fica retido.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="fazemos" class="divider">
+  <div class="wrap">
+    <div class="kicker">O que fazemos</div>
+    <h2>Ferramentas sob medida, <span class="grad-text">sobre o seu ERP.</span></h2>
+    <p class="lead" style="margin-top:20px">Não substituímos o seu sistema — construímos uma camada que o deixa mais rápido e mais inteligente. O ERP continua no centro; a Prajá automatiza a conferência braçal, sinaliza o que precisa de atenção e devolve o resultado pronto para o contador aprovar. IA propõe, humano decide.</p>
+  </div>
+</section>
+
+<section id="frentes" class="divider">
+  <div class="wrap">
+    <div class="kicker">As frentes</div>
+    <h2>Onde a automação entra.</h2>
+    <div class="fronts">
+      <div class="front lead-card"><span class="tag">CARRO-CHEFE</span><div class="fi">◷</div><h3>Fechamento</h3><p>O Pacote Dia 5: conciliação, crítica e ajustes para fechar o mês em menos dias.</p></div>
+      <div class="front"><div class="fi">§</div><h3>Fiscal</h3><p>Automação de obrigações e conferências — apurações e cruzamentos que reduzem risco em auditoria.</p></div>
+      <div class="front"><div class="fi">▦</div><h3>Interfaces sob medida</h3><p>Telas amigáveis sobre as rotinas do ERP, organizando e validando o dado antes de ele entrar.</p></div>
+      <div class="front"><div class="fi">◎</div><h3>Sucesso do cliente</h3><p>Adoção e retenção: transformar o sistema subutilizado em ferramenta que o time não larga.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="como" class="divider">
+  <div class="wrap">
+    <div class="kicker">Como funciona</div>
+    <h2>Do diagnóstico à automação contínua.</h2>
+    <div class="steps">
+      <div class="stp"><span class="num">01</span><h3>Mapeamento</h3><p>Entendemos seus processos de fechamento e identificamos o que dá mais retorno para automatizar.</p></div>
+      <div class="stp"><span class="num">02</span><h3>Produto</h3><p>Implementamos a frente certa — começando pelo Pacote Dia 5 — integrada ao seu ERP.</p></div>
+      <div class="stp"><span class="num">03</span><h3>Automação contínua</h3><p>Evoluímos junto com o seu time, expandindo para fiscal, interfaces e adoção conforme a necessidade.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="funcionalidades" class="divider">
+  <div class="wrap">
+    <div class="kicker">O que dá pra construir</div>
+    <h2>Análises sob o seu <span class="grad-text">ERP.</span></h2>
+    <p class="lead">Telas que rodam sobre os dados que já existem no seu sistema — sem trocar de ERP, sem planilha. Da controladoria ao olhar contábil de fechamento.</p>
+    <div class="func-filters" id="funcFilters">
+      <button data-f="todas" class="on">Todas</button>
+      <button data-f="fin">Financeiro</button>
+      <button data-f="cs">Sucesso do cliente</button>
+      <button data-f="gestor">Gestor</button>
+      <button data-f="contabil">Visão contábil</button>
+    </div>
+    <div class="func-grid" id="funcGrid"></div>
+  </div>
+</section>
+
+<section id="demonstracao" class="divider">
+  <div class="wrap">
+    <div class="kicker">Veja funcionando</div>
+    <h2>Dois protótipos, <span class="grad-text">de ponta a ponta.</span></h2>
+    <p class="lead" style="margin-top:18px">Ferramentas reais, navegáveis. Cada uma roda o fluxo completo e exporta no layout de importação do ERP.</p>
+    <div class="demo-cards">
+      <a class="demo-card" href="./dia5.html">
+        <div class="ic">◷</div>
+        <span class="n">Protótipo 01</span>
+        <h3>Pacote Dia 5</h3>
+        <p>Fechamento assistido: concilia, critica inconsistências, sugere ajustes, o contador aprova e volta ao ERP.</p>
+        <span class="go">abrir demonstração →</span>
+      </a>
+      <a class="demo-card" href="./interfaces.html">
+        <div class="ic">▦</div>
+        <span class="n">Protótipo 02</span>
+        <h3>Interfaces sob medida</h3>
+        <p>Cadastro de fornecedores com validação real de CNPJ antes de entrar no ERP — só dado limpo sobe.</p>
+        <span class="go">abrir demonstração →</span>
+      </a>
+    </div>
+    <div class="demo-note">⬡ Protótipos com dados fictícios — não representam clientes reais.</div>
+  </div>
+</section>
+
+<section id="ferramenta" class="divider">
+  <div class="wrap">
+    <div class="kicker">Ferramenta gratuita</div>
+    <h2>Veja o fôlego do seu caixa <span class="grad-text">em 10 minutos.</span></h2>
+    <p class="lead" style="margin-top:18px">Uma calculadora de fluxo de caixa projetado: coloque saldo, entradas e saídas e veja, mês a mês, onde aperta e em qual mês o caixa pode ficar negativo. Roda no seu navegador — nada é enviado nem salvo.</p>
+    <div style="margin-top:36px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(26px,4vw,40px);display:flex;gap:36px;align-items:center;flex-wrap:wrap;position:relative;overflow:hidden">
+      <span style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad)"></span>
+      <div style="flex:1;min-width:264px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+          <span class="chip">Projeção 3 / 6 / 12 meses</span>
+          <span class="chip">Alerta de caixa negativo</span>
+          <span class="chip">Gráfico mês a mês</span>
+        </div>
+        <div class="cta" style="margin:0">
+          <a class="btn primary" href="./fluxo.html">Abrir a ferramenta →</a>
+          <a class="btn ghost" href="https://calendly.com/cibelegomesdacosta/30min" target="_blank" rel="noopener">Automatizar no meu ERP</a>
+        </div>
+      </div>
+      <div aria-hidden="true" style="flex:0 0 auto;width:230px;max-width:100%">
+        <svg viewBox="0 0 230 130" style="width:100%;height:auto;display:block">
+          <line x1="8" y1="92" x2="222" y2="92" stroke="#2a3650" stroke-width="1"/>
+          <rect x="20"  y="58" width="26" height="34" rx="4" fill="#1f9d6b" opacity=".9"/>
+          <rect x="58"  y="40" width="26" height="52" rx="4" fill="#1f9d6b" opacity=".9"/>
+          <rect x="96"  y="92" width="26" height="22" rx="4" fill="#d8453f" opacity=".9"/>
+          <rect x="134" y="50" width="26" height="42" rx="4" fill="#1f9d6b" opacity=".9"/>
+          <rect x="172" y="34" width="26" height="58" rx="4" fill="#1f9d6b" opacity=".9"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fundadora" class="divider">
+  <div class="wrap founder">
+    <div class="fphoto">
+      <img src="./cibele.jpg" alt="Cibele da Costa, fundadora da Prajá Conecta">
+      <div class="cap">
+        <div class="nm">Cibele da Costa</div>
+        <div class="role">FUNDADORA · CONTADORA · CRC ATIVO</div>
+      </div>
+    </div>
+    <div class="fbio">
+      <div class="kicker">Quem está por trás</div>
+      <p class="quote">Conheço o fechamento e o ERP dos dois lados da mesa — de quem implanta e de quem usa.</p>
+      <ul class="creds">
+        <li><span class="d">→</span><span>9 anos em rotinas contábeis, fiscais e financeiras de empresas de médio e grande porte.</span></li>
+        <li><span class="d">→</span><span>4 anos implantando ERP, da configuração à virada — analista de implementação a analista de negócios.</span></li>
+        <li><span class="d">→</span><span>Controladoria em setor regulado, ECD/ECF e ponto focal de due diligence em M&A.</span></li>
+        <li><span class="d">→</span><span>Pós-graduação em Finanças pela FGV. Automação contábil construída com Python, FastAPI e IA.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="final divider">
+  <div class="wrap">
+    <div class="kicker" style="justify-content:center">Vamos conversar</div>
+    <h2>O seu fechamento pode levar menos dias.</h2>
+    <p>Sem proposta engessada. Começamos por uma conversa para entender o seu processo e onde a automação faz mais sentido.</p>
+    <a class="btn primary" href="https://calendly.com/cibelegomesdacosta/30min" target="_blank" rel="noopener">Agendar conversa de 30 min →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="frow">
+      <a class="brand" href="#topo"><span class="rings"><i></i><i></i></span>Prajá <span>Conecta</span></a>
+      <div class="meta">
+        <a href="mailto:cibele@prajaconecta.com">cibele@prajaconecta.com</a>
+        <a href="https://www.linkedin.com/in/cibeledacosta" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="#demonstracao">Demonstração</a>
+      </div>
+    </div>
+    <div class="fnote">Prajá Conecta · automação para controladoria e finanças · prajaconecta.com.br</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const V={
+    fluxo:`<svg viewBox="0 0 200 96"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9bf0" stop-opacity=".35"/><stop offset="1" stop-color="#5b9bf0" stop-opacity="0"/></linearGradient></defs><path d="M12 70 L42 56 L72 64 L102 40 L132 50 L162 26 L188 36 L188 84 L12 84 Z" fill="url(#g1)"/><path d="M12 70 L42 56 L72 64 L102 40 L132 50 L162 26 L188 36" fill="none" stroke="#2f6df0" stroke-width="2.2" stroke-linejoin="round"/><circle cx="162" cy="26" r="3.4" fill="#2f6df0"/></svg>`,
+    agingR:bars([[150,'#34c98a'],[96,'#ffb347'],[58,'#ff8a3c'],[30,'#e0524d']]),
+    agingP:bars([[140,'#5b9bf0'],[100,'#7aa8ef'],[64,'#9bc0f4'],[34,'#c2d8f8']]),
+    custo:`<svg viewBox="0 0 200 96">${vbars([62,48,36,26,17])}</svg>`,
+    cliente:`<svg viewBox="0 0 200 96"><circle cx="30" cy="30" r="13" fill="#ffb347"/><rect x="52" y="22" width="74" height="7" rx="3.5" fill="#cdd6e4"/><rect x="52" y="35" width="50" height="6" rx="3" fill="#e2e8f1"/><rect x="150" y="18" width="38" height="30" rx="6" fill="#e7effd"/><rect x="157" y="27" width="24" height="6" rx="3" fill="#2f6df0"/><rect x="14" y="60" width="172" height="9" rx="4.5" fill="#eef2f8"/><rect x="14" y="74" width="120" height="9" rx="4.5" fill="#eef2f8"/></svg>`,
+    risco:`<svg viewBox="0 0 200 96">${riskRows()}</svg>`,
+    exec:`<svg viewBox="0 0 200 96">${tiles()}</svg>`,
+    pxr:`<svg viewBox="0 0 200 96">${pairBars()}</svg>`,
+    concil:`<svg viewBox="0 0 200 96"><text x="46" y="12" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#8c97a8">RAZÃO</text><text x="154" y="12" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#8c97a8">BANCO</text><rect x="14" y="22" width="64" height="15" rx="4" fill="#eef2f8"/><rect x="122" y="22" width="64" height="15" rx="4" fill="#eef2f8"/><circle cx="100" cy="29.5" r="6.5" fill="#e3f7ee"/><path d="M96.5 29.5 l2.5 2.5 l4.5 -5" fill="none" stroke="#0f8a5f" stroke-width="1.7"/><rect x="14" y="43" width="64" height="15" rx="4" fill="#ffe9ea"/><rect x="122" y="43" width="64" height="15" rx="4" fill="#ffe9ea"/><text x="100" y="55" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-size="14" font-weight="700" fill="#cf3b3f">&#8800;</text><rect x="14" y="64" width="64" height="15" rx="4" fill="#eef2f8"/><rect x="122" y="64" width="64" height="15" rx="4" fill="#eef2f8"/><circle cx="100" cy="71.5" r="6.5" fill="#e3f7ee"/><path d="M96.5 71.5 l2.5 2.5 l4.5 -5" fill="none" stroke="#0f8a5f" stroke-width="1.7"/></svg>`,
+    balancete:`<svg viewBox="0 0 200 96"><rect x="8" y="49" width="184" height="16" rx="5" fill="#ffe9ea"/><rect x="14" y="16" width="62" height="9" rx="3" fill="#dde4ee"/><rect x="92" y="16" width="30" height="9" rx="3" fill="#cdd6e4"/><rect x="14" y="34" width="62" height="9" rx="3" fill="#dde4ee"/><rect x="92" y="34" width="46" height="9" rx="3" fill="#9fd8bf"/><rect x="14" y="52" width="62" height="9" rx="3" fill="#f3b6b3"/><rect x="92" y="52" width="78" height="9" rx="3" fill="#e0524d"/><path d="M178 61 l6 -9 l6 9 z" fill="#e0524d"/><rect x="14" y="70" width="62" height="9" rx="3" fill="#dde4ee"/><rect x="92" y="70" width="24" height="9" rx="3" fill="#cdd6e4"/></svg>`
+  };
+  function bars(rows){let y=12,h=`<svg viewBox="0 0 200 96">`;rows.forEach(r=>{h+=`<rect x="12" y="${y}" width="${r[0]}" height="13" rx="3.5" fill="${r[1]}"/>`;y+=21;});return h+`</svg>`;}
+  function vbars(hs){let x=18,s='';hs.forEach((hh,i)=>{const col=['#ffb347','#ffbf66','#ffcd85','#ffd9a0','#ffe6c2'][i];s+=`<rect x="${x}" y="${82-hh}" width="24" height="${hh}" rx="3" fill="${col}"/>`;x+=35;});return s;}
+  function riskRows(){let y=14,s='';[['#e0524d',1],['#eef2f8',0],['#eef2f8',0]].forEach(r=>{const bg=r[1]?'#ffe9ea':'transparent';s+=`<rect x="10" y="${y}" width="180" height="22" rx="6" fill="${bg}"/><circle cx="24" cy="${y+11}" r="4" fill="${r[1]?'#e0524d':'#c9d2e0'}"/><rect x="36" y="${y+7}" width="92" height="8" rx="4" fill="#dde4ee"/><path d="M168 ${y+6} l8 9 l8 -9" fill="none" stroke="${r[1]?'#e0524d':'#aebacd'}" stroke-width="2"/>`;y+=26;});return s;}
+  function tiles(){const t=[[14,14,'#e7effd','#2f6df0'],[104,14,'#e3f7ee','#0f8a5f'],[14,54,'#fff2e0','#b56a12'],[104,54,'#ffe9ea','#cf3b3f']];let s='';t.forEach(q=>{s+=`<rect x="${q[0]}" y="${q[1]}" width="82" height="34" rx="7" fill="${q[2]}"/><rect x="${q[0]+10}" y="${q[1]+12}" width="40" height="9" rx="4.5" fill="${q[3]}"/>`;});return s;}
+  function pairBars(){let x=24,s='';[[40,54],[52,44],[34,50]].forEach(p=>{s+=`<rect x="${x}" y="${82-p[0]}" width="16" height="${p[0]}" rx="2.5" fill="#c2d0e4"/><rect x="${x+18}" y="${82-p[1]}" width="16" height="${p[1]}" rx="2.5" fill="#ff9e2c"/>`;x+=56;});return s;}
+
+  const DATA=[
+    {persona:'fin',pl:'Financeiro',pronto:true,title:'Fluxo de caixa diário',desc:'Saldo disponível dia a dia, previsto e realizado, com alerta de menor saldo.',val:'<b>Já está no ar.</b> É a primeira tela, em produção.',viz:V.fluxo},
+    {persona:'fin',pl:'Financeiro',title:'Aging de recebíveis',desc:'Quem te deve, agrupado por faixa de atraso: em dia, 30, 60, 90+.',val:'Inadimplência num olhar — onde cobrar primeiro.',viz:V.agingR},
+    {persona:'fin',pl:'Financeiro',title:'Aging de pagáveis',desc:'O que há para pagar e quando — os compromissos futuros do caixa.',val:'Antecipa o aperto antes de ele chegar.',viz:V.agingP},
+    {persona:'fin',pl:'Financeiro',title:'Despesa por centro de custo',desc:'Para onde o dinheiro vai: folha, impostos, fornecedores, administrativo.',val:'Mostra onde dá pra cortar.',viz:V.custo},
+    {persona:'cs',pl:'Sucesso do cliente',title:'Resumo do cliente 360°',desc:'Faturamento, valor em aberto, atrasos e contratos de um cliente, numa tela.',val:'<b>A visão do CS:</b> como está esse cliente hoje.',viz:V.cliente},
+    {persona:'cs',pl:'Sucesso do cliente',title:'Clientes em risco',desc:'Quem está atrasando ou faturando menos que antes — sinal de churn.',val:'Enxerga o problema antes de virar perda.',viz:V.risco},
+    {persona:'gestor',pl:'Gestor',title:'Painel executivo',desc:'Caixa hoje, a receber, a pagar e resultado do mês numa visão de 10 segundos.',val:'O panorama que o gestor abre de manhã.',viz:V.exec},
+    {persona:'gestor',pl:'Gestor',title:'Previsto × Realizado',desc:'O que foi planejado contra o que aconteceu de verdade, período a período.',val:'Mede o quão confiável é a projeção.',viz:V.pxr},
+    {persona:'contabil',pl:'Visão contábil',title:'Conciliação contábil × banco',desc:'O saldo do razão bate com o extrato? Mostra a divergência, conta a conta.',val:'<b>Diferencial:</b> a dor nº 1 de todo fechamento, resolvida.',viz:V.concil},
+    {persona:'contabil',pl:'Visão contábil',title:'Revisão de balancete pré-fechamento',desc:'Variações anormais conta a conta antes de fechar — o que pulou, o que zerou do nada.',val:'<b>Seu olho de revisora:</b> investiga antes de assinar.',viz:V.balancete}
+  ];
+
+  function cardHTML(d){
+    const eff=d.pronto?`<span class="func-chip eff">✓ no ar</span>`:'';
+    return `<article class="func-card" data-persona="${d.persona}">
+      <div class="func-top"><span class="func-chip ${d.persona}">${d.pl}</span>${eff}</div>
+      <div class="func-viz">${d.viz}</div>
+      <div class="func-body"><h3>${d.title}</h3><div class="d">${d.desc}</div><div class="v">→ <span>${d.val}</span></div></div>
+    </article>`;
+  }
+  document.getElementById('funcGrid').innerHTML=DATA.map(cardHTML).join('');
+  document.getElementById('funcFilters').addEventListener('click',function(e){
+    const b=e.target.closest('button');if(!b)return;
+    document.querySelectorAll('#funcFilters button').forEach(x=>x.classList.toggle('on',x===b));
+    const f=b.dataset.f;
+    document.querySelectorAll('.func-card').forEach(c=>c.classList.toggle('func-hidden',f!=='todas'&&c.dataset.persona!==f));
+  });
+})();
+</script>
+</body>
+</html>
